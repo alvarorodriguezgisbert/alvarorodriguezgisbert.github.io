@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Álvaro Rodríguez Gisbert · AI projects</title>
+<meta name="description" content="AI systems I designed and built end to end: automated content pipelines, a local clipping tool, a virality-prediction agent and data dashboards.">
+<style>
+:root{
+  --bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b6862;--line:#e6e2da;--card:#ffffff;--accent:#c2522d;--accent-soft:#f6e7e0;--ok:#2f7d4f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#161513;--fg:#ece9e3;--muted:#a19d95;--line:#2e2c28;--card:#1e1d1a;--accent:#e2774f;--accent-soft:#3a251c;--ok:#6cc08d}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+nav .name{font-weight:600;text-decoration:none}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+nav ul a{text-decoration:none;color:var(--muted)}
+nav ul a:hover{color:var(--fg)}
+@media (max-width:560px){nav ul li:not(:last-child){display:none}}
+
+header.hero{padding:88px 0 56px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,6vw,58px);line-height:1.08;margin:0 0 20px;letter-spacing:-.01em}
+.lede{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 32px}
+.lede b{color:var(--fg);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:8px}
+.stat{background:var(--card);padding:18px 20px}
+.stat .v{font-family:var(--serif);font-size:30px;line-height:1.1}
+.stat .k{font-size:13px;color:var(--muted);margin-top:4px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--fg);text-decoration:none;font-size:15px;font-weight:500}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 36px;max-width:620px}
+
+.project{display:grid;grid-template-columns:56px 1fr;gap:20px;padding:32px 0;border-top:1px solid var(--line)}
+.project:first-of-type{border-top:0;padding-top:0}
+.num{font-family:var(--serif);font-size:28px;color:var(--accent);line-height:1}
+.project h3{font-size:22px;margin:0 0 4px;font-weight:600;letter-spacing:-.005em}
+.project .tag{color:var(--muted);margin:0 0 18px}
+.facts{display:grid;grid-template-columns:120px 1fr;gap:8px 18px;margin:0}
+.facts dt{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.facts dd{margin:0}
+.facts ul{margin:0;padding-left:18px}
+.result{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+.result b{font-weight:600}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack span{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px}
+.links{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
+.soon{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:1px 10px}
+@media (max-width:640px){
+  .project{grid-template-columns:1fr;gap:8px}
+  .facts{grid-template-columns:1fr;gap:2px}
+  .facts dd{margin-bottom:10px}
+}
+
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.how h3{margin:0 0 6px;font-size:17px}
+.how p{margin:0;color:var(--muted);font-size:15px}
+
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:40px}
+.about p{margin:0 0 14px}
+.about dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
+.about dt{color:var(--muted)}
+.about dd{margin:0}
+@media (max-width:720px){.about{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="name" href="#top">Álvaro Rodríguez Gisbert</a>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#how">How I work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero wrap">
+  <p class="eyebrow">AI projects · Madrid</p>
+  <h1>I design AI systems and ship them end to end.</h1>
+  <p class="lede">Business Analytics &amp; Business Administration student and SAP technology consultant. On my own time I build <b>pipelines, agents and dashboards</b> that run with little human input — and I measure whether they work.</p>
+  <div class="stats">
+    <div class="stat"><div class="v">42.2K</div><div class="k">views in 28 days on a channel built from zero</div></div>
+    <div class="stat"><div class="v">74%</div><div class="k">best Short retention, from an automated pipeline</div></div>
+    <div class="stat"><div class="v">0 €</div><div class="k">infrastructure cost across the projects</div></div>
+    <div class="stat"><div class="v">6</div><div class="k">projects built and running</div></div>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="#projects">See the projects</a>
+    <a class="btn" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="sub">Each one follows the same format: the problem, what I built, the tools, a result with a number, and where to see it.</p>
+
+    <article class="project" id="ups-novato">
+      <div class="num">01</div>
+      <div>
+        <h3>A YouTube Shorts channel that produces itself</h3>
+        <p class="tag">Automated content pipeline · @UpsNovato</p>
+        <dl class="facts">
+          <dt>Problem</dt><dd>Posting every day takes hours of scripting, animation and uploading.</dd>
+          <dt>What I built</dt><dd>A weekly system that writes, animates (HTML/canvas), reviews frame by frame, exports and schedules 7 Shorts on YouTube and TikTok — plus a nightly agent that answers comments. A weekly retention analysis decides what changes next.</dd>
+          <dt>Stack</dt><dd class="stack"><span>Claude Code scheduled tasks</span><span>HTML / canvas</span><span>FFmpeg</span><span>TTS</span><span>YouTube Studio analytics</span></dd>
+          <dt>Result</dt><dd class="result"><b>42,200 views and 41 subscribers in 28 days</b>, starting from zero. Best Short kept 74.2% of viewers. The data exposed a pause that cost ~45 retention points; fixed in the template.</dd>
+          <dt>See it</dt><dd class="links"><a href="https://www.youtube.com/@UpsNovato" target="_blank" rel="noopener">The channel ↗</a><span class="soon">Pipeline demo video soon</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="clipea">
+      <div class="num">02</div>
+      <div>
+        <h3>Clipea: long videos into vertical clips, locally and for free</h3>
+        <p class="tag">Local AI video tool</p>
+        <dl class="facts">
+          <dt>Problem</dt><dd>Online clipping tools charge per credit.</dd>
+          <dt>What I built</dt><dd>A local tool that watches the whole video, scores the best moments (hook, flow, value, trend) and edits them into 9:16 with word-by-word captions. In auto mode the AI decides how many clips, how long each one is and the caption style.</dd>
+          <dt>Stack</dt><dd class="stack"><span>Python</span><span>yt-dlp</span><span>LLM scoring</span><span>YuNet face tracking</span><span>Whisper</span><span>FFmpeg (−14 LUFS)</span></dd>
+          <dt>Result</dt><dd class="result"><b>Videos up to 4 hours → up to 20 captioned 1080×1920 clips</b>, at zero cost. Detects webcam + gameplay layouts automatically.</dd>
+          <dt>See it</dt><dd class="links"><span class="soon">Repo and demo video soon</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="thesis">
+      <div class="num">03</div>
+      <div>
+        <h3>An agent that predicts which videos will go viral</h3>
+        <p class="tag">Thesis · data collection and modelling</p>
+        <dl class="facts">
+          <dt>Problem</dt><dd>Knowing early which new video in a niche is about to take off.</dd>
+          <dt>What I built</dt><dd>A cloud collector that tracks every new video in the “AI for work” niche hourly for 7 days, and compares three models: a simple rule, logistic regression and gradient boosting. I fixed two bugs in the starting code before the pilot.</dd>
+          <dt>Stack</dt><dd class="stack"><span>R</span><span>YouTube Data API</span><span>GitHub Actions</span><span>Gemini (free tier)</span></dd>
+          <dt>Result</dt><dd class="result"><b>Runs at 0 € a month</b>, targeting ~3,000 videos and ~150 viral cases between December and February. Pilot results coming soon.</dd>
+          <dt>See it</dt><dd class="links"><a href="https://github.com/alvarorodriguezgisbert/tfg-agente-viral" target="_blank" rel="noopener">GitHub repo ↗</a></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="marathon">
+      <div class="num">04</div>
+      <div>
+        <h3>An AI marathon coach and its dashboard</h3>
+        <p class="tag">Prompt-built analytics · sub-4:00 marathon</p>
+        <dl class="facts">
+          <dt>Problem</dt><dd>Training for a sub-4:00 marathon without a coach, with Garmin data scattered and nobody to interpret it.</dd>
+          <dt>What I built</dt><dd>
+            <ul>
+              <li>A coach that reads Garmin after every session and analyses it with the same 5-part structure, including what the data <em>cannot</em> tell.</li>
+              <li><b>Decision gates</b> for the plan: the 2 × 25′ block only goes in if heart rate stays ≤165 bpm and drifts ≤5 bpm.</li>
+              <li>A 3-tab dashboard: performance &amp; biometrics, coaching &amp; planning, latest activity.</li>
+              <li>Own KPIs Garmin doesn't give: Banister TRIMP, ACWR and a 0–100 daily readiness score (sleep 20%, HRV 35%, resting HR 10%, Body Battery 20%, load 15%).</li>
+            </ul>
+          </dd>
+          <dt>Stack</dt><dd class="stack"><span>Claude</span><span>Garmin API</span><span>Obsidian as the coach's memory</span><span>Python (Sevilla Coach, with tests)</span></dd>
+          <dt>Result</dt><dd class="result"><b>3+ months of uninterrupted tracking</b>: base phase closed on its criterion, threshold phase under way. Race day: 21 Feb 2027.</dd>
+          <dt>See it</dt><dd class="links"><span class="soon">Dashboard demo soon</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="dashboards">
+      <div class="num">05</div>
+      <div>
+        <h3>Personal finance dashboard and a life ERP</h3>
+        <p class="tag">Dashboards · shown with demo data</p>
+        <dl class="facts">
+          <dt>Problem</dt><dd>Projects, training, money and channels spread across different places.</dd>
+          <dt>What I built</dt><dd>
+            <ul>
+              <li><b>Finance dashboard:</b> own-cash evolution (excluding family costs and money fronted to others), where each payslip goes month by month, spending by category and a monthly investment plan by asset.</li>
+              <li><b>ERP:</b> one home page for every area, a card per project and the news of the day. The AI writes headlines on top of figures the code already computed, and reads my notes without ever changing them — a test enforces it.</li>
+            </ul>
+          </dd>
+          <dt>Stack</dt><dd class="stack"><span>Claude</span><span>Python</span><span>FastAPI</span><span>SQLite</span><span>Jinja</span></dd>
+          <dt>Result</dt><dd class="result"><b>12 months in one dashboard</b>, filterable by month or as a yearly total. The public version runs on generated demo data.</dd>
+          <dt>See it</dt><dd class="links"><a href="https://claude.ai/artifact/QcJfWnSy3F9Hcxoz2uoLn1" target="_blank" rel="noopener">Finance dashboard (demo data) ↗</a><span class="soon">ERP repo soon</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="client-web">
+      <div class="num">06</div>
+      <div>
+        <h3>A self-updating website for a real client</h3>
+        <p class="tag">Freelance · restaurant next to a football stadium</p>
+        <dl class="facts">
+          <dt>Problem</dt><dd>A restaurant by a stadium with no website of its own and many international visitors on match days.</dd>
+          <dt>What I built</dt><dd>A bilingual one-page site built around the five senses that <b>updates itself</b> with upcoming home matches through a weekly scheduled task. The owner changes the menu without touching the design.</dd>
+          <dt>Stack</dt><dd class="stack"><span>HTML / CSS / JS, no dependencies</span><span>Structured data</span><span>Scheduled task</span></dd>
+          <dt>Result</dt><dd class="result"><b>Zero maintenance</b> for the owner: the match calendar refreshes on its own.</dd>
+          <dt>See it</dt><dd class="links"><span class="soon">Live link once the client approves</span></dd>
+        </dl>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How I work with AI</h2>
+    <p class="sub">The projects share the same way of working: AI agents do the repetitive work, code computes the numbers, and I decide.</p>
+    <div class="how">
+      <div><h3>Agents on a schedule</h3><p>Scheduled tasks produce, publish and review content every week, and answer comments every night, without me opening anything.</p></div>
+      <div><h3>A second brain as memory</h3><p>An Obsidian vault is the source of truth: every agent reads the project's decisions before acting and writes back what it did.</p></div>
+      <div><h3>Numbers from code, words from AI</h3><p>Metrics are computed deterministically and tested; the model only interprets them and says what the data can't tell.</p></div>
+      <div><h3>Measure, then change</h3><p>Retention curves, decision gates and pilots decide what to change next, not intuition.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about">
+    <div>
+      <h2>About</h2>
+      <p>I'm finishing a double degree in Business Analytics and Business Administration at CEU San Pablo (MERIT scholarship, graduating May 2027), while working as a technology consulting intern in SAP finance projects.</p>
+      <p>I grew up in an international school in Brussels, and I like problems where data, business and AI meet. I'm looking for my first role in AI.</p>
+    </div>
+    <dl>
+      <dt>Degree</dt><dd>Business Analytics + Business Administration, CEU San Pablo</dd>
+      <dt>Now</dt><dd>Technology Consulting intern, SAP finance</dd>
+      <dt>Languages</dt><dd>Spanish (native), English (C2), French (B2)</dd>
+      <dt>Based in</dt><dd>Madrid</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p class="sub">Open to AI roles and internships. The fastest way to reach me:</p>
+    <div class="cta">
+      <a class="btn primary" href="mailto:arodriguezgisbert@gmail.com">Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/%C3%A1lvaro-rodr%C3%ADguez-gisbert/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/alvarorodriguezgisbert" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Álvaro Rodríguez Gisbert</span>
+    <span>Built with Claude Code · hosted on GitHub Pages</span>
+  </div>
+</footer>
+</body>
+</html>
