@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenador de maratón con IA · Sevilla sub-4 · Álvaro Rodríguez Gisbert</title>
+<meta name="description" content="Panel de un entrenador de maratón montado con IA: datos reales de Garmin, KPIs propios (TRIMP, ACWR, disposición), puertas de decisión y análisis de cada sesión.">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b6862;--panel:#fff;--line:#e6e2da;--grid:#ece8e0;
+  --ok:#2f7d4f;--bad:#c0392b;--warn:#b06d00;--info:#2f6fdb;
+  --c1:#2f6fdb;--c2:#d9734a;--c3:#2f9e6e;--c4:#8a63d2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#161513;--fg:#ece9e3;--muted:#a19d95;--panel:#1e1d1a;--line:#2e2c28;--grid:#2e2c28;
+    --ok:#6cc08d;--bad:#ec7a6a;--warn:#e0a640;--info:#7aa7f0;--c1:#5b8ff0;--c2:#e2875f;--c3:#4fbb8a;--c4:#a585e6}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.top{border-bottom:1px solid var(--line);font-size:14px}
+.top .in{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--fg)}
+.page{max-width:1100px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--serif);font-weight:400;font-size:38px;margin:0;line-height:1.15}
+.lede{color:var(--muted);margin:8px 0 0;max-width:70ch}
+.lede b{color:var(--fg);font-weight:600}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.how div{border-left:3px solid var(--c1);padding:2px 0 2px 12px;font-size:14px;color:var(--muted)}
+.how b{display:block;color:var(--fg);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+h2{font-size:19px;font-weight:600;margin:0 0 4px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3;overflow-x:auto;overflow-y:hidden}
+.tab{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 14px;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
+.panel{display:flex;flex-direction:column;gap:16px}
+.panel[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-family:var(--serif);font-size:30px;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.tile .v small{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.tile .n{font-size:12.5px;color:var(--muted)}
+.tile.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ok .dot,.dot.ok{background:var(--ok)}.warn .dot,.dot.warn{background:var(--warn)}.dot.info{background:var(--info)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.chart{position:relative}
+.chart svg{display:block;overflow:visible}
+.chart text{fill:var(--muted);font-size:12px;font-family:var(--sans)}
+.chart text.lbl{fill:var(--fg)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);border-radius:6px;padding:6px 8px;font-size:12.5px;white-space:nowrap;opacity:0;z-index:4}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bars .row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.bars .row:first-child{border-top:0}
+.bars .track{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}
+.bars .track span{display:block;height:100%;background:var(--c1)}
+.bars .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.phase{border:1px solid var(--line);border-radius:10px;padding:14px;position:relative}
+.phase.now{border-color:var(--c1);box-shadow:inset 0 3px 0 var(--c1)}
+.phase.done{opacity:.75}
+.phase .when{font-size:12px;color:var(--muted)}
+.phase h3{font-size:15px;margin:2px 0 6px}
+.phase p{margin:0 0 6px;font-size:13.5px}
+.phase .crit{font-size:12.5px;color:var(--muted)}
+.badge{white-space:nowrap;font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+.phase.now .badge{border-color:var(--c1);color:var(--c1)}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gate{padding:14px;border-left:1px solid var(--line)}
+.gate:first-child{border-left:0}
+.gate .lab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.gate .pace{font-family:var(--serif);font-size:22px;margin:2px 0}
+.gate .cond{font-size:13px}
+.gate .cond b{color:var(--c2)}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:14.5px}
+.list .t span:last-child{font-weight:500;color:var(--muted);font-size:13px;text-align:right}
+.list p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wrap{overflow-x:auto}
+.five{counter-reset:p;display:flex;flex-direction:column;gap:0}
+.five div{padding:12px 0;border-top:1px solid var(--line)}
+.five div:first-child{border-top:0}
+.five b{display:block;margin-bottom:3px}
+.five p{margin:0;font-size:14px;color:var(--muted)}
+.five .unk{background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:8px;padding:12px;border-top:0;margin-top:6px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="../">← Álvaro Rodríguez Gisbert · AI projects</a><span style="color:var(--muted)">Datos reales de Garmin · actualizado el 16 dic 2026</span></div></div>
+<div class="page">
+  <header>
+    <h1>Entrenador de maratón con IA · Sevilla sub-4:00</h1>
+    <p class="lede">Preparo el Maratón de Sevilla (<b>21 feb 2027</b>, objetivo <b>3:59:59</b>, 5:41/km) sin entrenador. Con los prompts adecuados, Claude hace de entrenador: lee Garmin después de cada sesión, calcula métricas que Garmin no da, analiza con una estructura fija y decide la siguiente sesión con <b>puertas de decisión</b>.</p>
+    <div class="how">
+      <div><b>Números del código</b>TRIMP de Banister, ACWR y disposición diaria se calculan siempre igual; la IA solo los interpreta.</div>
+      <div><b>Análisis en 5 partes</b>Valoración, datos, sensaciones, qué significa para la maratón y decisión. Más lo que los datos no permiten saber.</div>
+      <div><b>Puertas, no intuición</b>Una sesión sube de nivel solo si la FC lo permite. Las puertas mandan sobre el ritmo.</div>
+      <div><b>Memoria en Obsidian</b>Protocolo, registro de sesiones y estado actual: el entrenador los lee antes de cada análisis.</div>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="p1">Rendimiento y biometría</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p2">Coaching y planificación</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p3">Última sesión</button>
+  </div>
+
+  <!-- ============ 1 ============ -->
+  <section class="panel" id="p1">
+    <div class="tiles" id="tiles"></div>
+    <div class="two">
+      <div class="card">
+        <h2>Disposición del día: 80/100</h2>
+        <p class="sub">Índice propio. Cada factor se puntúa de 0 a 100 y pesa lo que marca su porcentaje. Garmin no publica Training Readiness para esta cuenta.</p>
+        <div class="bars" id="readiness"></div>
+      </div>
+      <div class="card">
+        <h2>Carga aguda:crónica (ACWR)</h2>
+        <p class="sub">TRIMP de 7 días frente a la media semanal de 28. La banda marca la zona segura (0,8–1,3); por encima, la carga sube más rápido de lo que el cuerpo se adapta.</p>
+        <div class="chart" id="c-acwr"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Volumen semanal</h2>
+      <p class="sub">Kilómetros por semana (lunes a domingo) y carga TRIMP. La semana del 14 dic está en curso.</p>
+      <div class="legend"><span><i style="background:var(--c1)"></i>Kilómetros</span><span><i style="background:var(--c2)"></i>TRIMP</span></div>
+      <div class="chart" id="c-weeks"></div>
+    </div>
+    <div class="card">
+      <h2>HRV nocturna</h2>
+      <p class="sub">Cada punto es una noche. La banda es la base personal (1–19 oct: 89,8 ± 6,8 ms) y la línea, la media de 7 días.</p>
+      <div class="chart" id="c-hrv"></div>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="panel" id="p2" hidden>
+    <div class="card">
+      <h2>Fases hasta la carrera</h2>
+      <p class="sub">Cada fase se cierra con un criterio medible, no por fecha.</p>
+      <div class="phases" id="phases"></div>
+    </div>
+    <div class="card">
+      <h2>Puertas de decisión · tirada de 26 km (20 dic)</h2>
+      <p class="sub">El bloque siguiente solo se acelera si la FC del kilómetro de control está por debajo del umbral. Si no se cumple, se sigue al ritmo anterior.</p>
+      <div class="gates">
+        <div class="gate"><div class="lab">Bloque A · km 1–12</div><div class="pace">6:45 → 6:30</div><div class="cond">FC 140–152</div></div>
+        <div class="gate"><div class="lab">Bloque B · km 12–20</div><div class="pace">6:30 → 6:15</div><div class="cond">Solo si FC en el km 12 <b>&lt; 152</b> · techo 162</div></div>
+        <div class="gate"><div class="lab">Bloque C · km 20–26</div><div class="pace">6:12 → 6:00</div><div class="cond">Solo si FC en el km 20 <b>≤ 160</b> · techo 165</div></div>
+        <div class="gate"><div class="lab">Antes de salir</div><div class="pace">FC reposo ≤ 47</div><div class="cond">Sin dolor ni pesadez marcada. Un pico aislado de banda &gt; 180 sin esfuerzo se ignora.</div></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>Hitos</h2>
+        <ul class="list" id="milestones"></ul>
+      </div>
+      <div class="card">
+        <h2>Vigilancia de salud</h2>
+        <p class="sub">Umbrales de aviso fijados de antemano y su valor actual.</p>
+        <div class="wrap"><table><thead><tr><th>Señal</th><th>Aviso si</th><th>Ahora</th></tr></thead><tbody id="watch"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Lecturas del entrenador</h2>
+      <p class="sub">Comparaciones entre sesiones. Cuando los datos no permiten atribuir una diferencia, lo dice.</p>
+      <ul class="list" id="insights"></ul>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="panel" id="p3" hidden>
+    <div class="card" style="padding-bottom:12px">
+      <h2>Rodaje Z2 · miércoles 16 dic 2026</h2>
+      <p class="sub">Plan: 7–8 km a 7:10–7:40 con FC &lt; 145 (manda la FC). Banda de pecho.</p>
+      <div class="tiles" id="act-tiles"></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>Parciales por kilómetro</h2>
+        <div class="legend"><span><i style="background:var(--c1)"></i>Ritmo (min/km)</span><span><i style="background:var(--c2)"></i>FC media</span></div>
+        <div class="chart" id="c-laps"></div>
+      </div>
+      <div class="card">
+        <h2>Tiempo en zonas de FC</h2>
+        <p class="sub">Zonas por % de FC máxima (201 ppm).</p>
+        <div class="bars" id="zones"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Eficiencia frente a rodajes anteriores</h2>
+      <p class="sub">Metros por minuto divididos entre la FC media: más alto es mejor. Rodajes comparables desde octubre.</p>
+      <div class="chart" id="c-eff"></div>
+    </div>
+    <div class="card">
+      <h2>Análisis en 5 partes</h2>
+      <div class="five" id="five"></div>
+    </div>
+  </section>
+
+  <footer>Datos de la cuenta de Garmin del atleta, leídos por la API. TRIMP (Banister, FC reposo 47 y máxima 201), ACWR y disposición son cálculos propios. Las conclusiones las redacta Claude con el protocolo del entrenador. Built with Claude Code.</footer>
+</div>
+
+<script>
+// ---------- datos (extraídos del panel real, 16 dic 2026) ----------
+const KPIS = [
+  {k:'Disposición (estimada)', v:'80', u:'/100', n:'Índice propio con sueño, HRV, FC en reposo y Body Battery', s:'ok'},
+  {k:'Carga aguda:crónica', v:'1,29', u:'', n:'TRIMP 7 d 640 frente a 496 de media. Por encima de 1,3, carga alta', s:'warn'},
+  {k:'HRV media 7 días', v:'80', u:'ms', n:'−11 % sobre la base (89,8). Garmin: BALANCED', s:'ok'},
+  {k:'FC en reposo', v:'44', u:'ppm', n:'Media 7 d de 45', s:'ok'},
+  {k:'VO2max', v:'43,8', u:'ml/kg/min', n:'+2,5 desde el 27 sep. Techo teórico ≈ 3:33, no predicción', s:'ok'},
+  {k:'Media 4 semanas', v:'39,8', u:'km', n:'Referencia de volumen: 50–55 km', s:'ok'}
+];
+const READY = [['Sueño',76,25,'6,25 h · puntuación 76'],['HRV',73,40,'Media 7 d −10,9 % sobre base'],['FC en reposo',100,10,'44 ppm (resta desde 45)'],['Body Battery',87,25,'Pico de la mañana']];
+const WEEKS = [['2026-09-28',39.11,487],['2026-10-05',37.95,444],['2026-10-12',40.94,473],['2026-10-19',43.62,524],['2026-10-26',42.75,473],['2026-11-02',38.28,430],['2026-11-09',42.81,489],['2026-11-16',43.09,463],['2026-11-23',35.1,380],['2026-11-30',48.86,520],['2026-12-07',50.53,599],['2026-12-14',20.23,193]];
+// [fecha, acwr, hrv]
+const DAILY = [['2026-10-03',null,84],['2026-10-04',null,86],['2026-10-05',null,98],['2026-10-06',null,95],['2026-10-07',null,93],['2026-10-08',null,79],['2026-10-09',null,88],['2026-10-10',null,103],['2026-10-11',null,93],['2026-10-12',null,95],['2026-10-13',null,90],['2026-10-14',null,90],['2026-10-15',null,87],['2026-10-16',null,93],['2026-10-17',null,98],['2026-10-18',null,74],['2026-10-19',null,89],['2026-10-20',null,68],['2026-10-21',null,null],['2026-10-22',null,65],['2026-10-23',null,66],['2026-10-24',1.12,82],['2026-10-25',1.09,72],['2026-10-26',1.09,70],['2026-10-27',1.08,71],['2026-10-28',1.08,64],['2026-10-29',1.11,70],['2026-10-30',1.03,76],['2026-10-31',1.31,78],['2026-11-01',0.99,62],['2026-11-02',0.99,85],['2026-11-03',1.0,79],['2026-11-04',0.98,84],['2026-11-05',0.95,84],['2026-11-06',0.82,90],['2026-11-07',0.81,90],['2026-11-08',0.9,77],['2026-11-09',1.1,100],['2026-11-10',0.94,91],['2026-11-11',0.83,89],['2026-11-12',0.94,90],['2026-11-13',0.94,74],['2026-11-14',0.5,null],['2026-11-15',1.02,90],['2026-11-16',0.75,96],['2026-11-17',1.01,80],['2026-11-18',1.11,93],['2026-11-19',0.97,77],['2026-11-20',1.01,67],['2026-11-21',1.03,99],['2026-11-22',1.0,92],['2026-11-23',1.0,75],['2026-11-24',0.92,86],['2026-11-25',0.94,66],['2026-11-26',0.95,71],['2026-11-27',1.06,74],['2026-11-28',1.1,77],['2026-11-29',0.86,70],['2026-11-30',0.86,68],['2026-12-01',0.94,85],['2026-12-02',1.01,70],['2026-12-03',1.01,76],['2026-12-04',1.04,67],['2026-12-05',1.2,86],['2026-12-06',1.12,99],['2026-12-07',1.21,94],['2026-12-08',1.16,88],['2026-12-09',1.0,94],['2026-12-10',1.14,86],['2026-12-11',0.97,73],['2026-12-12',1.09,82],['2026-12-13',1.22,null],['2026-12-14',1.22,92],['2026-12-15',1.18,74],['2026-12-16',1.29,75]];
+const PHASES = [
+  {n:'Base y volumen', a:'26 oct', b:'29 nov', st:'done', g:'Consolidar 45–50 km semanales y una tirada de 23 km sin deterioro.', c:'Cerrada el 29 nov: tirada de 23 km con los últimos 3 a 6:05 y HRV fuera de LOW. El criterio de 4 semanas > 42 km no se cumplió, y se dice.'},
+  {n:'Umbral y resistencia', a:'30 nov', b:'27 dic', st:'now', g:'Subir el tiempo de calidad a 40′ o más a ritmo de umbral, sin deriva.', c:'2 × 25′ a 5:38–5:45 con FC ≤ 165 · tirada de 26 km.'},
+  {n:'Específica de maratón', a:'28 dic', b:'31 ene', st:'next', g:'Sostener 5:41 con fatiga: 10–12 km a ritmo al final de tiradas de 28–32 km.', c:'12 km a 5:41–5:45 al final de 32 km · deriva de FC < 5 %.'},
+  {n:'Taper', a:'1 feb', b:'21 feb', st:'next', g:'Llegar fresco: −20 %, −40 % y semana de carrera.', c:'HRV en rango base · sueño ≥ 7 h · sin molestias.'}
+];
+const MILES = [
+  ['29 nov · cierre de base','Cumplido en ritmo, con matiz','23,0 km con los últimos 3 a 6:05 (criterio: 6:15 o mejor) y HRV fuera de LOW 5 días. Las 4 semanas > 42 km no se cumplieron (38,3 · 42,8 · 43,1 · 35,1).','ok'],
+  ['27 dic · cierre de umbral','2 × 25′ a 5:38–5:45','El 8 dic, 5 × 10′ a 5:37 con FC 163–164 ya cumple ritmo y FC en bloques de 10′. El 2 × 25′ pasa a la semana del 21 al cumplirse la puerta (FC ≤ 165 y subida ≤ 5 ppm).','info'],
+  ['10 ene · primer ritmo largo','28 km con 8 km a 5:41','Últimos 8 km a 5:41–5:48 con deriva de FC < 5 % y sin pérdida de técnica.','info'],
+  ['24 ene · ensayo general','32 km con 12 km a 5:41','12 km finales a 5:41–5:45. Con ese resultado, el sub-4 deja de ser una hipótesis.','info']
+];
+const WATCH = [['HRV','Media < 70 ms o LOW varios días','80 ms · BALANCED','ok'],['FC en reposo','≥ 47 ppm','44 ppm','ok'],['Sueño','< 6,5 h o puntuación < 70','6,25 h · 76 (una noche, no racha)','warn'],['Respiración nocturna','≥ 15 rpm','12 rpm','ok'],['Estrés','> 35 de media 7 d','27','ok']];
+const INSIGHTS = [
+  ['Progresión de la calidad','24′ → 32′ → 36′ → 45′ → 50′','Del 3 × 12′ del 27 oct al 5 × 10′ del 8 dic (5:37 de media con FC 163–164). Con la puerta cumplida, el 2 × 25′ entra la semana del 21 dic, a 5:40–5:42 y no más rápido.'],
+  ['Tirada de 25 km del 13 dic','6:27/km · FC 162 · TRIMP ≈ 323','Las dos puertas fallaron (FC 161 en el km 12 frente a < 152; 170 en el km 20 frente a ≤ 160) y el 57 % del tiempo fue en Z4. Frente a los 24 km del 6 dic, FC 10–13 ppm mayor con 10 s/km más rápido. La puerta existe para detectar justo esto.'],
+  ['Sensor de FC: banda frente a reloj','No comparable','Hasta el 24 nov, banda de pecho; del 25 nov al 15 dic, solo reloj; desde el 16 dic, banda otra vez. Nunca se han medido a la vez, así que no se puede saber cuánta parte de la FC más baja es forma y cuánta es sensor.'],
+  ['VO2max 43,8','Equivale a ≈ 3:33','Por la fórmula de Daniels. Es un techo teórico, no una predicción: lo que decide el sub-4 es la resistencia muscular después del km 28.'],
+  ['Datos que Garmin no publica','Estimaciones propias','Training Status, Training Readiness, carga aguda/crónica, predicciones, umbral de lactato y Endurance Score vienen vacíos en esta cuenta. Por eso el ACWR y la disposición se calculan aquí.']
+];
+const ACT = [['Distancia','7,00','km','Plan: 7–8 km'],['Ritmo medio','7:16','/km','Dentro de 7:10–7:40'],['FC media','141','ppm','Máx. 159 en la subida del km 7'],['TRIMP','≈ 64','','Sesión barata tras la calidad'],['Potencia:FC','2,19 → 2,14','W/ppm','Coste cardíaco estable'],['Desnivel','+58','m','8,9 °C · 76 % humedad']];
+const LAPS = [[1,456,139,21],[2,438,137,0],[3,432,137,0],[4,423,139,4],[5,431,143,6],[6,430,144,6],[7,443,149,21]];
+const ZONES = [['Z1 · 101–120',0.4,0.8],['Z2 · 121–140',20.5,40.4],['Z3 · 141–160',29.9,58.8],['Z4 · 161–180',0,0],['Z5 · 181–201',0,0]];
+const EFF = [['21 oct',0.974],['23 oct',0.965],['28 oct',0.934],['30 oct',0.962],['4 nov',0.987],['12 nov',0.946],['2 dic',0.965],['4 dic',0.934],['10 dic',0.938],['16 dic',0.973]];
+const FIVE = [
+  ['1 · Valoración general','Rodaje Z2 cumplido: 7,00 km a 7:16 con FC media 141, dentro de 7:10–7:40 y de FC < 145. Sustituye al rodaje del martes, porque la calidad se hizo el 15 dic. Carga ≈ 64 y Body Battery −8: una sesión barata un día después de la calidad.'],
+  ['2 · Análisis de datos','Km a 7:36 · 7:18 · 7:12 · 7:03 · 7:11 · 7:10 · 7:23 con FC 139 / 137 / 137 / 139 / 143 / 144 / 149. Los km 1 y 7 llevan +21 m cada uno (el km 7 explica el 7:23 y la FC de 149). Z2 el 40 % del tiempo y Z3 el 59 %; Z4 y Z5, nada. Eficiencia 0,974, en la parte alta de los rodajes desde octubre (0,93–0,99). Potencia:FC estable en 2,19 → 2,14 W/ppm.'],
+  ['3 · Sensaciones y clima','Muy buenas sensaciones y la pesadez de piernas baja cada día. Se toma como dato real junto al reloj: coincide con una FC estable y un coste cardíaco bajo, con la subida del km 7 como única excepción. 8,9 °C y 76 % de humedad.'],
+  ['4 · Qué significa para la maratón','Tres días después de la tirada de 25 km y uno después de la calidad, un rodaje con FC 141 a 7:16 indica buena absorción de la carga. La tirada de 26 km del domingo sigue en pie con sus puertas de FC.'],
+  ['5 · Decisión para la próxima sesión','Jueves: sin gimnasio (no hay tiempo) y no se compensa. Viernes: rodaje Z2 de 7 km con FC < 145. Sábado: descanso. Domingo: 26 km con las puertas de los km 12 y 20. Semana del 21: 2 × 25′ a 5:40–5:42 con FC ≤ 165.']
+];
+const UNKNOWN = 'Cuánta parte de la FC de hoy es del sensor y cuánta de forma (banda y reloj nunca se midieron a la vez); si volverán los picos de la banda; el estado del resfriado; el efecto numérico de entrenamiento y el tiempo de recuperación (Garmin no los da).';
+
+// ---------- utilidades ----------
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const nf = (v, d = 0) => new Intl.NumberFormat('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d}).format(v);
+const pace = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const mes = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fday = (d) => d.getUTCDate() + ' ' + mes[d.getUTCMonth()];
+const P = (s) => new Date(s + 'T00:00:00Z');
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => k === 'class' ? e.className = v : e.setAttribute(k, v)); kids.forEach((k) => e.append(k)); return e; };
+function tip(host) { const t = el('div', {class: 'tip'}); host.append(t); return {show(ev, txt) { t.textContent = txt; t.style.opacity = 1; const b = host.getBoundingClientRect(); let x = ev.clientX - b.left + 12; if (x + t.offsetWidth > b.width) x = ev.clientX - b.left - t.offsetWidth - 12; t.style.left = Math.max(0, x) + 'px'; t.style.top = (ev.clientY - b.top - 34) + 'px'; }, hide() { t.style.opacity = 0; }}; }
+
+// ---------- contenido estático ----------
+function tiles(id, rows) {
+  document.getElementById(id).replaceChildren(...rows.map((r) => el('div', {class: 'tile ' + (r.s || '')}, el('div', {class: 'k'}, ...(r.s ? [el('span', {class: 'dot'})] : []), r.k), el('div', {class: 'v'}, r.v + ' ', el('small', {}, r.u)), el('div', {class: 'n'}, r.n))));
+}
+tiles('tiles', KPIS);
+tiles('act-tiles', ACT.map(([k, v, u, n]) => ({k, v, u, n})));
+document.getElementById('readiness').replaceChildren(...READY.map(([k, sc, w, n]) => { const t = el('div', {class: 'track'}, el('span')); t.firstChild.style.width = sc + '%'; return el('div', {class: 'row'}, el('span', {title: n}, k), t, el('span', {class: 'num'}, sc + ' · ' + w + ' %')); }));
+document.getElementById('zones').replaceChildren(...ZONES.map(([k, m, p], i) => { const t = el('div', {class: 'track'}, el('span')); t.firstChild.style.width = p + '%'; t.firstChild.style.background = ['var(--c4)', 'var(--c3)', 'var(--c1)', 'var(--c2)', 'var(--bad)'][i]; return el('div', {class: 'row'}, el('span', {}, k), t, el('span', {class: 'num'}, nf(m, 1) + ' min')); }));
+document.getElementById('phases').replaceChildren(...PHASES.map((p) => el('div', {class: 'phase ' + p.st}, el('div', {class: 'when'}, p.a + ' – ' + p.b), el('h3', {}, p.n, el('span', {class: 'badge'}, p.st === 'done' ? 'cerrada' : p.st === 'now' ? 'en curso' : 'próxima')), el('p', {}, p.g), el('div', {class: 'crit'}, 'Criterio: ' + p.c))));
+document.getElementById('milestones').replaceChildren(...MILES.map(([t, v, x, s]) => el('li', {}, el('div', {class: 't'}, el('span', {}, el('span', {class: 'dot ' + s}), t), el('span', {}, v)), el('p', {}, x))));
+document.getElementById('watch').replaceChildren(...WATCH.map(([a, b, c, s]) => el('tr', {}, el('td', {}, a), el('td', {}, b), el('td', {}, el('span', {class: 'dot ' + s}), c))));
+document.getElementById('insights').replaceChildren(...INSIGHTS.map(([t, v, x]) => el('li', {}, el('div', {class: 't'}, el('span', {}, t), el('span', {}, v)), el('p', {}, x))));
+document.getElementById('five').replaceChildren(...FIVE.map(([t, x]) => el('div', {}, el('b', {}, t), el('p', {}, x))), el('div', {class: 'unk'}, el('b', {}, 'Lo que no se puede determinar'), el('p', {}, UNKNOWN)));
+
+// ---------- gráficos ----------
+function svgFor(id, H) { const host = document.getElementById(id); host.querySelectorAll('svg,.tip').forEach((n) => n.remove()); const W = host.clientWidth || 600; const svg = d3.select(host).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`); return {host, svg, W, H}; }
+function yAxis(svg, y, x0, x1, fmt) { y.ticks(4).forEach((v) => { svg.append('line').attr('x1', x0).attr('x2', x1).attr('y1', y(v)).attr('y2', y(v)).style('stroke', css('--grid')); svg.append('text').attr('x', x0 - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').text(fmt(v)); }); }
+
+function drawAcwr() {
+  const {host, svg, W, H} = svgFor('c-acwr', 220), m = {l: 34, r: 10, t: 8, b: 22};
+  const rows = DAILY.filter((d) => d[1] != null).map(([f, a]) => ({t: P(f), a}));
+  const x = d3.scaleUtc(d3.extent(rows, (r) => r.t), [m.l, W - m.r]), y = d3.scaleLinear([0.4, 1.5], [H - m.b, m.t]);
+  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(1.3)).attr('height', y(0.8) - y(1.3)).style('fill', css('--c3')).style('opacity', .12);
+  yAxis(svg, y, m.l, W - m.r, (v) => nf(v, 1));
+  x.ticks(4).forEach((t) => svg.append('text').attr('x', x(t)).attr('y', H - 4).attr('text-anchor', 'middle').text(fday(t)));
+  svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.a))).style('fill', 'none').style('stroke', css('--c1')).style('stroke-width', 2);
+  const last = rows[rows.length - 1];
+  svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.a)).attr('r', 4).style('fill', css('--warn'));
+  svg.append('text').attr('class', 'lbl').attr('x', x(last.t) - 6).attr('y', y(last.a) - 8).attr('text-anchor', 'end').text(nf(last.a, 2));
+  hover(host, svg, rows, x, m, H, (r) => `${fday(r.t)} · ACWR ${nf(r.a, 2)}`);
+}
+function hover(host, svg, rows, x, m, H, txt) {
+  const tp = tip(host), g = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', css('--muted')).style('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', Math.max(0, x.range()[1] - m.l)).attr('height', H).style('fill', 'transparent')
+    .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = rows.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a); g.attr('x1', x(r.t)).attr('x2', x(r.t)).style('opacity', .5); tp.show(ev, txt(r)); })
+    .on('pointerleave', () => { g.style('opacity', 0); tp.hide(); });
+}
+function drawWeeks() {
+  const {host, svg, W, H} = svgFor('c-weeks', 230), m = {l: 34, r: 40, t: 10, b: 22};
+  const rows = WEEKS.map(([w, km, tr]) => ({w, t: P(w), km, tr, cur: w === '2026-12-14'}));
+  const x = d3.scaleBand(rows.map((r) => r.w), [m.l, W - m.r]).padding(.28);
+  const y = d3.scaleLinear([0, 60], [H - m.b, m.t]), y2 = d3.scaleLinear([0, 700], [H - m.b, m.t]);
+  yAxis(svg, y, m.l, W - m.r, (v) => v + ' km');
+  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(55)).attr('height', y(50) - y(55)).style('fill', css('--c1')).style('opacity', .08);
+  svg.append('text').attr('x', W - m.r + 4).attr('y', y(52.5) + 4).style('font-size', '11px').text('50–55');
+  const tp = tip(host);
+  rows.forEach((r, i) => {
+    svg.append('rect').attr('x', x(r.w)).attr('width', x.bandwidth()).attr('y', y(r.km)).attr('height', y(0) - y(r.km)).attr('rx', 3).style('fill', css('--c1')).style('opacity', r.cur ? .4 : 1)
+      .on('pointermove', (ev) => tp.show(ev, `Semana del ${fday(r.t)}: ${nf(r.km, 1)} km · TRIMP ${r.tr}${r.cur ? ' (en curso)' : ''}`)).on('pointerleave', () => tp.hide());
+    if (i % Math.ceil(rows.length / Math.max(3, Math.floor((W - 80) / 60))) === 0) svg.append('text').attr('x', x(r.w) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(fday(r.t));
+  });
+  svg.append('path').datum(rows.filter((r) => !r.cur)).attr('d', d3.line().x((r) => x(r.w) + x.bandwidth() / 2).y((r) => y2(r.tr))).style('fill', 'none').style('stroke', css('--c2')).style('stroke-width', 2);
+  rows.filter((r) => !r.cur).forEach((r) => svg.append('circle').attr('cx', x(r.w) + x.bandwidth() / 2).attr('cy', y2(r.tr)).attr('r', 3).style('fill', css('--c2')).style('pointer-events', 'none'));
+}
+function drawHrv() {
+  const {host, svg, W, H} = svgFor('c-hrv', 220), m = {l: 40, r: 10, t: 8, b: 22};
+  const rows = DAILY.map(([f, , h]) => ({t: P(f), h})).filter((r) => r.h != null);
+  rows.forEach((r, i) => { const w = rows.slice(Math.max(0, i - 6), i + 1); r.m = d3.mean(w, (d) => d.h); });
+  const x = d3.scaleUtc(d3.extent(rows, (r) => r.t), [m.l, W - m.r]), y = d3.scaleLinear([55, 110], [H - m.b, m.t]);
+  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(89.8 + 6.8)).attr('height', y(89.8 - 6.8) - y(89.8 + 6.8)).style('fill', css('--c3')).style('opacity', .12);
+  yAxis(svg, y, m.l, W - m.r, (v) => v + ' ms');
+  x.ticks(4).forEach((t) => svg.append('text').attr('x', x(t)).attr('y', H - 4).attr('text-anchor', 'middle').text(fday(t)));
+  rows.forEach((r) => svg.append('circle').attr('cx', x(r.t)).attr('cy', y(r.h)).attr('r', 2.6).style('fill', css('--c4')).style('opacity', .55));
+  svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.m))).style('fill', 'none').style('stroke', css('--c4')).style('stroke-width', 2);
+  hover(host, svg, rows, x, m, H, (r) => `${fday(r.t)} · noche ${r.h} ms · media 7 d ${nf(r.m, 0)} ms`);
+}
+function drawLaps() {
+  const {host, svg, W, H} = svgFor('c-laps', 230), m = {l: 40, r: 40, t: 10, b: 22};
+  const x = d3.scaleBand(LAPS.map((l) => l[0]), [m.l, W - m.r]).padding(.3);
+  const y = d3.scaleLinear([480, 400], [H - m.b, m.t]), y2 = d3.scaleLinear([125, 160], [H - m.b, m.t]);
+  [400, 420, 440, 460, 480].forEach((v) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', css('--grid')); svg.append('text').attr('x', m.l - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').text(pace(v)); });
+  [130, 140, 150, 160].forEach((v) => svg.append('text').attr('x', W - m.r + 6).attr('y', y2(v) + 4).style('fill', css('--c2')).text(v));
+  const tp = tip(host);
+  LAPS.forEach(([k, p, hr, up]) => {
+    svg.append('rect').attr('x', x(k)).attr('width', x.bandwidth()).attr('y', y(p)).attr('height', y(480) - y(p)).attr('rx', 3).style('fill', css('--c1'))
+      .on('pointermove', (ev) => tp.show(ev, `Km ${k}: ${pace(p)} /km · FC ${hr} · +${up} m`)).on('pointerleave', () => tp.hide());
+    svg.append('text').attr('x', x(k) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('km ' + k);
+  });
+  svg.append('path').datum(LAPS).attr('d', d3.line().x((l) => x(l[0]) + x.bandwidth() / 2).y((l) => y2(l[2]))).style('fill', 'none').style('stroke', css('--c2')).style('stroke-width', 2).style('pointer-events', 'none');
+  LAPS.forEach((l) => svg.append('circle').attr('cx', x(l[0]) + x.bandwidth() / 2).attr('cy', y2(l[2])).attr('r', 3.5).style('fill', css('--c2')).style('pointer-events', 'none'));
+}
+function drawEff() {
+  const {host, svg, W, H} = svgFor('c-eff', 200), m = {l: 44, r: 10, t: 10, b: 22};
+  const x = d3.scaleBand(EFF.map((e) => e[0]), [m.l, W - m.r]).padding(.3), y = d3.scaleLinear([0.9, 1.0], [H - m.b, m.t]);
+  yAxis(svg, y, m.l, W - m.r, (v) => nf(v, 2));
+  const tp = tip(host);
+  EFF.forEach(([d, e], i) => {
+    const cur = i === EFF.length - 1;
+    svg.append('rect').attr('x', x(d)).attr('width', x.bandwidth()).attr('y', y(e)).attr('height', y(0.9) - y(e)).attr('rx', 3).style('fill', cur ? css('--c2') : css('--c1')).style('opacity', cur ? 1 : .55)
+      .on('pointermove', (ev) => tp.show(ev, `${d}: eficiencia ${nf(e, 3)}`)).on('pointerleave', () => tp.hide());
+    if (W > 520 || i % 2 === 0 || cur) svg.append('text').attr('x', x(d) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('fill', cur ? css('--fg') : null).text(d);
+  });
+}
+const DRAW = {p1: [drawAcwr, drawWeeks, drawHrv], p2: [], p3: [drawLaps, drawEff]};
+let current = 'p1';
+const redraw = () => DRAW[current].forEach((f) => f());
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((o) => o.setAttribute('aria-selected', o === b ? 'true' : 'false'));
+  document.querySelectorAll('.panel').forEach((p) => p.hidden = p.id !== b.dataset.p);
+  current = b.dataset.p; redraw();
+}));
+let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) > 30) { lw = innerWidth; redraw(); } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+redraw();
+</script>
+</body>
+</html>
