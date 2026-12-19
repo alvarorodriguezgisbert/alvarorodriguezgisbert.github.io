@@ -3,376 +3,644 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrenador de maratón con IA · Sevilla sub-4 · Álvaro Rodríguez Gisbert</title>
-<meta name="description" content="Panel de un entrenador de maratón montado con IA: datos reales de Garmin, KPIs propios (TRIMP, ACWR, disposición), puertas de decisión y análisis de cada sesión.">
+<title>Panel de entrenamiento · Maratón de Sevilla sub-4 · Álvaro Rodríguez Gisbert</title>
+<meta name="description" content="Panel de entrenamiento de maratón montado con IA: datos reales de Garmin, KPIs propios (TRIMP, ACWR, disposición), planificación con puertas de decisión y análisis de cada sesión.">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
 :root{
-  --bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b6862;--panel:#fff;--line:#e6e2da;--grid:#ece8e0;
-  --ok:#2f7d4f;--bad:#c0392b;--warn:#b06d00;--info:#2f6fdb;
-  --c1:#2f6fdb;--c2:#d9734a;--c3:#2f9e6e;--c4:#8a63d2;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --font-anthropic-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --color-bg:#fbfaf7;--color-fg:#1d1c1a;--color-fg-muted:#6b6862;--color-panel:#ffffff;--color-border-line:#e6e2da;
+  --color-ok:#2f7d4f;--color-bad:#c0392b;--color-warn:#b06d00;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:32px;
+  --cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:14px;--cds-pad-lg:20px;--cds-radius:12px;
+  --cds-font-size-title:38px;--cds-font-size-heading:21px;--cds-font-size-body:15px;--cds-font-size-caption:13px;--cds-font-weight-medium:600;
+  --cds-surface-popover:#ffffff;--cds-border:#e6e2da;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12);
+  --cds-text-secondary:#6b6862;--cds-chart-grid:#ece8e0;--cds-chart-axis:#cfcac0;--cds-chart-reference:#9a958c;--cds-chart-muted:#b9b4aa;--cds-chart-status-critical:#c0392b;
+  --cds-dur-slow:.3s;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#161513;--fg:#ece9e3;--muted:#a19d95;--panel:#1e1d1a;--line:#2e2c28;--grid:#2e2c28;
-    --ok:#6cc08d;--bad:#ec7a6a;--warn:#e0a640;--info:#7aa7f0;--c1:#5b8ff0;--c2:#e2875f;--c3:#4fbb8a;--c4:#a585e6}
+  :root{--color-bg:#161513;--color-fg:#ece9e3;--color-fg-muted:#a19d95;--color-panel:#1e1d1a;--color-border-line:#2e2c28;
+    --color-ok:#6cc08d;--color-bad:#ec7a6a;--color-warn:#e0a640;--cds-surface-popover:#262420;--cds-border:#3a3833;
+    --cds-text-secondary:#a19d95;--cds-chart-grid:#2e2c28;--cds-chart-axis:#4a4741;--cds-chart-reference:#77736b;--cds-chart-muted:#5a5650;--cds-chart-status-critical:#ec7a6a}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-.top{border-bottom:1px solid var(--line);font-size:14px}
-.top .in{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--fg)}
-.page{max-width:1100px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:28px}
-h1{font-family:var(--serif);font-weight:400;font-size:38px;margin:0;line-height:1.15}
-.lede{color:var(--muted);margin:8px 0 0;max-width:70ch}
-.lede b{color:var(--fg);font-weight:600}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
-.how div{border-left:3px solid var(--c1);padding:2px 0 2px 12px;font-size:14px;color:var(--muted)}
-.how b{display:block;color:var(--fg);font-weight:600}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
-h2{font-size:19px;font-weight:600;margin:0 0 4px}
-.sub{font-size:13px;color:var(--muted);margin:0 0 14px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3;overflow-x:auto;overflow-y:hidden}
-.tab{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 14px;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
-.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
-.panel{display:flex;flex-direction:column;gap:16px}
-.panel[hidden]{display:none}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.tile .k{font-size:13px;color:var(--muted)}
-.tile .v{font-family:var(--serif);font-size:30px;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.tile .v small{font-family:var(--sans);font-size:13px;color:var(--muted)}
-.tile .n{font-size:12.5px;color:var(--muted)}
-.tile.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.ok .dot,.dot.ok{background:var(--ok)}.warn .dot,.dot.warn{background:var(--warn)}.dot.info{background:var(--info)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.chart{position:relative}
-.chart svg{display:block;overflow:visible}
-.chart text{fill:var(--muted);font-size:12px;font-family:var(--sans)}
-.chart text.lbl{fill:var(--fg)}
-.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);border-radius:6px;padding:6px 8px;font-size:12.5px;white-space:nowrap;opacity:0;z-index:4}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:0 0 8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.bars .row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
-.bars .row:first-child{border-top:0}
-.bars .track{height:8px;background:var(--grid);border-radius:4px;overflow:hidden}
-.bars .track span{display:block;height:100%;background:var(--c1)}
-.bars .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
-.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.phase{border:1px solid var(--line);border-radius:10px;padding:14px;position:relative}
-.phase.now{border-color:var(--c1);box-shadow:inset 0 3px 0 var(--c1)}
-.phase.done{opacity:.75}
-.phase .when{font-size:12px;color:var(--muted)}
-.phase h3{font-size:15px;margin:2px 0 6px}
-.phase p{margin:0 0 6px;font-size:13.5px}
-.phase .crit{font-size:12.5px;color:var(--muted)}
-.badge{white-space:nowrap;font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
-.phase.now .badge{border-color:var(--c1);color:var(--c1)}
-.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.gate{padding:14px;border-left:1px solid var(--line)}
-.gate:first-child{border-left:0}
-.gate .lab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.gate .pace{font-family:var(--serif);font-size:22px;margin:2px 0}
-.gate .cond{font-size:13px}
-.gate .cond b{color:var(--c2)}
-.list{list-style:none;margin:0;padding:0}
-.list li{padding:10px 0;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}
-.list .t{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:14.5px}
-.list .t span:last-child{font-weight:500;color:var(--muted);font-size:13px;text-align:right}
-.list p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-.wrap{overflow-x:auto}
-.five{counter-reset:p;display:flex;flex-direction:column;gap:0}
-.five div{padding:12px 0;border-top:1px solid var(--line)}
-.five div:first-child{border-top:0}
-.five b{display:block;margin-bottom:3px}
-.five p{margin:0;font-size:14px;color:var(--muted)}
-.five .unk{background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:8px;padding:12px;border-top:0;margin-top:6px}
-footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:15px/1.55 var(--font-anthropic-sans);-webkit-font-smoothing:antialiased}
+.top{border-bottom:1px solid var(--color-border-line);font-size:14px}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top a{color:var(--color-fg-muted);text-decoration:none}.top a:hover{color:var(--color-fg)}
+.page{padding:32px 24px 64px}
+.lx svg text{font-family:var(--font-anthropic-sans)}
 </style>
+<script>
+// Motor mínimo que sustituye al runtime de claude.ai: carga los JSON del panel y ejecuta sus funciones de dibujo.
+window.dash = (() => {
+  const sets = ['kpis', 'signals', 'body', 'weeks', 'load', 'runs', 'macro', 'phases', 'weekplan', 'daydetail', 'session', 'lastact'];
+  const store = {}, draws = {};
+  let state = 'loading';
+  const run = (name) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+  return {
+    colors: ['#2f6fdb', '#d9734a', '#2f9e6e', '#8a63d2', '#c9a227', '#d4507a', '#4aa3b5', '#8c8a84'],
+    draw(name, fn) { if (fn) { draws[name] = fn; if (state !== 'loading') run(name); } else if (draws[name]) run(name); },
+    data(name) { return state === 'loading' ? {status: 'loading'} : name in store ? {status: 'ok', data: store[name]} : {status: 'error'}; },
+    redraw() { Object.keys(draws).forEach(run); },
+    async init() {
+      try {
+        await Promise.all(sets.map(async (k) => { const r = await fetch('data/' + k + '.json'); store[k] = await r.json(); }));
+        state = 'ok';
+      } catch (e) { console.error(e); state = 'error'; }
+      Object.keys(draws).forEach(run);
+    }
+  };
+})();
+</script>
 </head>
 <body>
-<div class="top"><div class="in"><a href="../">← Álvaro Rodríguez Gisbert · AI projects</a><span style="color:var(--muted)">Datos reales de Garmin · actualizado el 16 dic 2026</span></div></div>
+<div class="top"><div class="in"><a href="../">← Álvaro Rodríguez Gisbert · AI projects</a><span style="color:var(--color-fg-muted)">Datos reales de Garmin · copia del panel a 16 dic 2026</span></div></div>
 <div class="page">
-  <header>
-    <h1>Entrenador de maratón con IA · Sevilla sub-4:00</h1>
-    <p class="lede">Preparo el Maratón de Sevilla (<b>21 feb 2027</b>, objetivo <b>3:59:59</b>, 5:41/km) sin entrenador. Con los prompts adecuados, Claude hace de entrenador: lee Garmin después de cada sesión, calcula métricas que Garmin no da, analiza con una estructura fija y decide la siguiente sesión con <b>puertas de decisión</b>.</p>
-    <div class="how">
-      <div><b>Números del código</b>TRIMP de Banister, ACWR y disposición diaria se calculan siempre igual; la IA solo los interpreta.</div>
-      <div><b>Análisis en 5 partes</b>Valoración, datos, sensaciones, qué significa para la maratón y decisión. Más lo que los datos no permiten saber.</div>
-      <div><b>Puertas, no intuición</b>Una sesión sube de nivel solo si la FC lo permite. Las puertas mandan sobre el ritmo.</div>
-      <div><b>Memoria en Obsidian</b>Protocolo, registro de sesiones y estado actual: el entrenador los lee antes de cada análisis.</div>
-    </div>
-  </header>
+<style>
+.lx{max-width:1180px;margin-inline:auto;font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.lx *{box-sizing:border-box}
+.lx h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.lx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-md) 0 0}
+.lx h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.lx p{margin:0}
+.lx-eyebrow{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.lx-take{font-size:var(--cds-font-size-body);max-width:70ch;margin-top:var(--cds-gap-xs)!important}
+.lx-count{display:flex;flex-wrap:wrap;gap:var(--cds-gap-lg);margin-top:var(--cds-gap-sm);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.lx-count b{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.lx-tabs{display:flex;gap:var(--cds-gap-xs);border-bottom:1px solid var(--color-border-line);flex-wrap:wrap}
+.lx-tabs button{font:inherit;font-size:var(--cds-font-size-body);background:none;border:0;border-bottom:2px solid transparent;padding:var(--cds-pad-sm) var(--cds-pad-md);color:var(--color-fg-muted);cursor:pointer}
+.lx-tabs button[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-fg)}
+.lx-pane{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.lx-pane[hidden]{display:none}
+.lx-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:80ch}
+.lx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:var(--cds-gap-md)}
+.lx-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--cds-chart-muted)}
+.lx-tile[data-status=ok]{border-top-color:var(--color-ok)}
+.lx-tile[data-status=warn]{border-top-color:var(--color-warn)}
+.lx-tile[data-status=bad]{border-top-color:var(--color-bad)}
+.lx-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx-vrow{display:flex;align-items:baseline;gap:4px}
+.lx-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.lx-tile small{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--cds-gap-md)}
+.lx-card,.lx-panel{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.lx-panel{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.lx-chart{min-height:240px;width:100%}
+.lx-chart svg{display:block;max-width:100%}
+.lx-seg{display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap}
+.lx-seg button{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:4px 14px;color:var(--color-fg-muted);cursor:pointer}
+.lx-seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.lx-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md);width:100%}
+.lx-cm{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-body);max-width:110ch}
+.lx-tick{fill:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.lx-lab{fill:var(--color-fg);font-size:var(--cds-font-size-caption)}
+.lx-tt{position:absolute;pointer-events:none;z-index:3;background:var(--cds-surface-popover);border:1px solid var(--cds-border);border-radius:var(--cds-radius);box-shadow:var(--cds-shadow-popover);padding:var(--cds-pad-xs) var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap}
+.lx-tt .h{color:var(--cds-text-secondary)}
+.lx-tbox{max-height:380px;overflow:auto}
+.lx-t{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.lx-t th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.lx-t td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.lx-t tr[data-status=hecho] td:first-child,.lx-t tr[data-current=true] td:first-child{box-shadow:inset 3px 0 0 var(--color-ok)}
+.lx-t tr[data-status=propuesta] td:first-child{box-shadow:inset 3px 0 0 var(--color-warn)}
+.lx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:var(--cds-gap-sm)}
+.lx-card{padding:var(--cds-pad-md);display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--cds-chart-muted)}
+.lx-card[data-status=ok]{border-left-color:var(--color-ok)}
+.lx-card[data-status=warn]{border-left-color:var(--color-warn)}
+.lx-card[data-status=bad]{border-left-color:var(--color-bad)}
+.lx-ch{display:flex;justify-content:space-between;gap:var(--cds-gap-sm);align-items:baseline}
+.lx-ch strong{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-body)}
+.lx-cv{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);white-space:nowrap}
+.lx-card p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx-wide{grid-template-columns:1fr}
+.lx-t tr[data-status=total] td{font-weight:var(--cds-font-weight-medium);border-bottom:2px solid var(--color-border-line)}
+.lx-tbox.tall{max-height:640px}
+.lx-ph{border-left-width:4px}
+.lx-chip{font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);border-radius:999px;padding:0 8px;color:var(--color-fg-muted)}
+.lx-ts{display:none}
+.lx-tile:has(.lx-ts[data-status=ok]){border-top-color:var(--color-ok)}
+.lx-tile:has(.lx-ts[data-status=warn]){border-top-color:var(--color-warn)}
+.lx-tile:has(.lx-ts[data-status=bad]){border-top-color:var(--color-bad)}
+.lx-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.lx-leg span{display:inline-flex;align-items:center;gap:5px}
+.lx-leg i{display:inline-block}.lx-leg .sq{width:10px;height:10px;border-radius:2px}.lx-leg .dt{width:8px;height:8px;border-radius:50%}.lx-leg .ln{width:14px;height:2px;border-radius:1px}
+.lx-micro{max-height:none;overflow-x:auto}
+.lx-tcol{table-layout:fixed;min-width:980px}
+.lx-tcol th,.lx-tcol td{white-space:normal;vertical-align:top;border-left:1px solid var(--color-border-line);padding:8px 10px}
+.lx-tcol th:first-child,.lx-tcol td:first-child{width:9.5rem;border-left:0;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.lx-tcol thead th{position:static}
+.lx-tcol td[data-today=true],.lx-tcol th[data-today=true]{background:color-mix(in srgb,var(--color-ok) 10%,transparent)}
+.lx-tcol td[data-status=hecho]{box-shadow:inset 0 3px 0 var(--color-ok)}
+.lx-tcol td[data-status=omitido]{box-shadow:inset 0 3px 0 var(--color-fg-muted)}
+.lx-tcol td[data-status=propuesta]{box-shadow:inset 0 3px 0 var(--color-warn)}
+.lx-det{display:flex;flex-direction:column;gap:var(--cds-gap-sm);border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md)}
+.lx-hint{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx-sel{cursor:pointer}
+</style>
+<div class="lx">
+<header>
+  <p class="lx-eyebrow">Zurich Maratón de Sevilla · objetivo por debajo de 4 horas</p>
+  <h1>Panel de entrenamiento</h1>
+  <p class="lx-take" data-draw="take" data-source="signals">—</p>
+  <div class="lx-count">
+    <div><b data-draw="days" data-source="kpis">—</b> días para la carrera</div>
+    <div><b data-draw="kpi" data-source="kpis" data-field="value" data-where="key=goal_pace_s" data-fmt="pace">—</b> /km de ritmo objetivo</div>
+    <div><b data-draw="kpi" data-source="kpis" data-field="value" data-where="key=avg4_km" data-dec="1">—</b> km semanales de media (4 últimas semanas completas)</div>
+  </div>
+</header>
+<nav class="lx-tabs" aria-label="Secciones">
+  <button type="button" data-tab="perf" aria-selected="true">Rendimiento y biometría</button>
+  <button type="button" data-tab="plan" aria-selected="false">Coaching y planificación</button>
+  <button type="button" data-tab="last" aria-selected="false">Última actividad</button>
+</nav>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-p="p1">Rendimiento y biometría</button>
-    <button class="tab" role="tab" aria-selected="false" data-p="p2">Coaching y planificación</button>
-    <button class="tab" role="tab" aria-selected="false" data-p="p3">Última sesión</button>
+<section id="perf" class="lx-pane">
+  <h2>Salud y recuperación</h2>
+  <div class="lx-tiles">
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="readiness"></i><span class="lx-l">Disposición estimada</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=readiness">—</b><span class="lx-l">/ 100</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=readiness">—</small></div>
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="sleep_last"></i><span class="lx-l">Sueño anoche</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=sleep_last" data-dec="1">—</b><span class="lx-l">h</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=sleep_last">—</small></div>
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="hrv7"></i><span class="lx-l">HRV media 7 días</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=hrv7">—</b><span class="lx-l">ms</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=hrv7">—</small></div>
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="rhr"></i><span class="lx-l">FC en reposo</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=rhr">—</b><span class="lx-l">ppm</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=rhr">—</small></div>
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="bb"></i><span class="lx-l">Body Battery</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=bb">—</b><span class="lx-l">/ 100</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=bb">—</small></div>
+      <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="stress7"></i><span class="lx-l">Estrés medio 7 días</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=stress7">—</b><span class="lx-l">/ 100</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=stress7">—</small></div>
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="resp_sleep"></i><span class="lx-l">Respiración nocturna</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=resp_sleep">—</b><span class="lx-l">rpm</span></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=resp_sleep">—</small></div>
+    <div class="lx-tile"><i class="lx-ts" data-draw="tstate" data-source="kpis" data-key="steps7"></i><span class="lx-l">Pasos diarios (7 días)</span><div class="lx-vrow"><b class="lx-v" data-draw="kpi" data-source="kpis" data-field="value" data-where="key=steps7">—</b></div><small data-draw="kpi" data-source="kpis" data-field="note" data-where="key=steps7">—</small></div>
+  </div>
+  <div class="lx-panel">
+    <h3>Sueño</h3>
+    <p class="lx-note">Cada barra es la noche que termina esa mañana, con las horas por fase (profundo, REM y ligero) y la puntuación de Garmin sobre la barra. Garmin no entrega latencia ni eficiencia del sueño en este resumen.</p>
+    <div class="lx-sec" data-draw="sleepsec" data-source="body"></div>
+  </div>
+  <div class="lx-panel">
+    <h3>HRV</h3>
+    <p class="lx-note">La banda es la media de las noches del 1 al 19 de octubre más y menos una desviación típica. Los puntos inferiores marcan los días en que Garmin la declara LOW.</p>
+    <div class="lx-sec" data-draw="hrvsec" data-source="body kpis"></div>
+  </div>
+  <h2>Estrés, respiración y actividad diaria</h2>
+  <div class="lx-grid lx-wide">
+    <div class="lx-panel">
+      <h3>Estrés diario</h3>
+      <p class="lx-note">Estrés medio de cada día según Garmin (0–100); por encima de 25 empieza el estrés bajo y de 50 el medio. Solo hay días sueltos con dato.</p>
+      <div class="lx-chart" data-draw="stresschart" data-source="body"></div>
+    </div>
+    <div class="lx-panel">
+      <h3>Body Battery</h3>
+      <p class="lx-note">Pico del día (línea) y mínimo (puntos) cuando Garmin lo devuelve. El mínimo solo aparece en parte de los días.</p>
+      <div class="lx-chart" data-draw="bbchart" data-source="body"></div>
+    </div>
+    <div class="lx-panel">
+      <h3>Respiración</h3>
+      <p class="lx-note">Respiraciones por minuto despierto y durante el sueño, desde el 21 de octubre. Un salto sostenido de la respiración nocturna puede acompañar enfermedad o mala recuperación.</p>
+      <div class="lx-chart" data-draw="respchart" data-source="body"></div>
+    </div>
+    <div class="lx-panel">
+      <h3>Pasos diarios</h3>
+      <p class="lx-note">Pasos de cada día frente al objetivo de Garmin (línea). Incluyen los de los entrenamientos de carrera.</p>
+      <div class="lx-chart" data-draw="stepschart" data-source="body kpis"></div>
+    </div>
+  </div>
+  <div class="lx-panel">
+    <h3>Cómo se calcula la disposición</h3>
+    <p class="lx-note">Garmin no publica Training Readiness para esta cuenta, así que es una mezcla propia solo de salud: sueño, HRV, FC en reposo y Body Battery puntúan de 0 a 100 y se ponderan. La fatiga percibida no está registrada y no entra; la carga de entrenamiento tampoco.</p>
+    <div class="lx-tbox"><table class="lx-t" data-source="kpis" data-row-key="key"><thead><tr><th data-field="label">Componente</th><th data-field="value">Valor</th><th data-field="score">Puntos</th><th data-field="weight">Peso %</th><th data-field="note">Criterio</th></tr></thead><tbody data-draw="readyrows"></tbody></table></div>
   </div>
 
-  <!-- ============ 1 ============ -->
-  <section class="panel" id="p1">
-    <div class="tiles" id="tiles"></div>
-    <div class="two">
-      <div class="card">
-        <h2>Disposición del día: 80/100</h2>
-        <p class="sub">Índice propio. Cada factor se puntúa de 0 a 100 y pesa lo que marca su porcentaje. Garmin no publica Training Readiness para esta cuenta.</p>
-        <div class="bars" id="readiness"></div>
-      </div>
-      <div class="card">
-        <h2>Carga aguda:crónica (ACWR)</h2>
-        <p class="sub">TRIMP de 7 días frente a la media semanal de 28. La banda marca la zona segura (0,8–1,3); por encima, la carga sube más rápido de lo que el cuerpo se adapta.</p>
-        <div class="chart" id="c-acwr"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Volumen semanal</h2>
-      <p class="sub">Kilómetros por semana (lunes a domingo) y carga TRIMP. La semana del 14 dic está en curso.</p>
-      <div class="legend"><span><i style="background:var(--c1)"></i>Kilómetros</span><span><i style="background:var(--c2)"></i>TRIMP</span></div>
-      <div class="chart" id="c-weeks"></div>
-    </div>
-    <div class="card">
-      <h2>HRV nocturna</h2>
-      <p class="sub">Cada punto es una noche. La banda es la base personal (1–19 oct: 89,8 ± 6,8 ms) y la línea, la media de 7 días.</p>
-      <div class="chart" id="c-hrv"></div>
-    </div>
-  </section>
+  <h2>Alertas y previsión de salud</h2>
+  <p class="lx-note">Garmin no devuelve predicciones de salud para esta cuenta. Son lecturas y umbrales míos a partir de tu sueño, HRV, FC en reposo, estrés y respiración; no son probabilidades calculadas.</p>
+  <div class="lx-grid">
+    <div class="lx-panel"><h3>Lectura actual</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=health" data-title="title" data-value="value" data-text="text"></div></div>
+    <div class="lx-panel"><h3>Qué vigilar y cuándo saltaría una alerta</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=hwatch" data-title="title" data-value="value" data-text="text"></div></div>
+  </div>
+</section>
 
-  <!-- ============ 2 ============ -->
-  <section class="panel" id="p2" hidden>
-    <div class="card">
-      <h2>Fases hasta la carrera</h2>
-      <p class="sub">Cada fase se cierra con un criterio medible, no por fecha.</p>
-      <div class="phases" id="phases"></div>
-    </div>
-    <div class="card">
-      <h2>Puertas de decisión · tirada de 26 km (20 dic)</h2>
-      <p class="sub">El bloque siguiente solo se acelera si la FC del kilómetro de control está por debajo del umbral. Si no se cumple, se sigue al ritmo anterior.</p>
-      <div class="gates">
-        <div class="gate"><div class="lab">Bloque A · km 1–12</div><div class="pace">6:45 → 6:30</div><div class="cond">FC 140–152</div></div>
-        <div class="gate"><div class="lab">Bloque B · km 12–20</div><div class="pace">6:30 → 6:15</div><div class="cond">Solo si FC en el km 12 <b>&lt; 152</b> · techo 162</div></div>
-        <div class="gate"><div class="lab">Bloque C · km 20–26</div><div class="pace">6:12 → 6:00</div><div class="cond">Solo si FC en el km 20 <b>≤ 160</b> · techo 165</div></div>
-        <div class="gate"><div class="lab">Antes de salir</div><div class="pace">FC reposo ≤ 47</div><div class="cond">Sin dolor ni pesadez marcada. Un pico aislado de banda &gt; 180 sin esfuerzo se ignora.</div></div>
-      </div>
-    </div>
-    <div class="two">
-      <div class="card">
-        <h2>Hitos</h2>
-        <ul class="list" id="milestones"></ul>
-      </div>
-      <div class="card">
-        <h2>Vigilancia de salud</h2>
-        <p class="sub">Umbrales de aviso fijados de antemano y su valor actual.</p>
-        <div class="wrap"><table><thead><tr><th>Señal</th><th>Aviso si</th><th>Ahora</th></tr></thead><tbody id="watch"></tbody></table></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Lecturas del entrenador</h2>
-      <p class="sub">Comparaciones entre sesiones. Cuando los datos no permiten atribuir una diferencia, lo dice.</p>
-      <ul class="list" id="insights"></ul>
-    </div>
-  </section>
+<section id="plan" class="lx-pane" hidden>
+  <h2>Macrociclo hasta Sevilla</h2>
+  <p class="lx-note">Propuesta de planificación construida con tus datos reales como punto de partida. Los volúmenes son rangos máximos que se ajustan cada semana a la recuperación, no obligaciones.</p>
+  <div class="lx-panel">
+    <h3>Volumen, tirada larga e intensidad proyectados</h3>
+    <p class="lx-note">Cada barra va de cero al máximo de la semana; la parte oscura es el mínimo. Los puntos son la tirada larga y la línea es la intensidad relativa (eje derecho). Pincha una barra para ver el detalle de esa semana.</p>
+    <div class="lx-sec" data-draw="macrosec" data-source="macro phases weeks runs"></div>
+  </div>
+  <div class="lx-cards" data-draw="phasecards" data-source="phases"></div>
 
-  <!-- ============ 3 ============ -->
-  <section class="panel" id="p3" hidden>
-    <div class="card" style="padding-bottom:12px">
-      <h2>Rodaje Z2 · miércoles 16 dic 2026</h2>
-      <p class="sub">Plan: 7–8 km a 7:10–7:40 con FC &lt; 145 (manda la FC). Banda de pecho.</p>
-      <div class="tiles" id="act-tiles"></div>
-    </div>
-    <div class="two">
-      <div class="card">
-        <h2>Parciales por kilómetro</h2>
-        <div class="legend"><span><i style="background:var(--c1)"></i>Ritmo (min/km)</span><span><i style="background:var(--c2)"></i>FC media</span></div>
-        <div class="chart" id="c-laps"></div>
-      </div>
-      <div class="card">
-        <h2>Tiempo en zonas de FC</h2>
-        <p class="sub">Zonas por % de FC máxima (201 ppm).</p>
-        <div class="bars" id="zones"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Eficiencia frente a rodajes anteriores</h2>
-      <p class="sub">Metros por minuto divididos entre la FC media: más alto es mejor. Rodajes comparables desde octubre.</p>
-      <div class="chart" id="c-eff"></div>
-    </div>
-    <div class="card">
-      <h2>Análisis en 5 partes</h2>
-      <div class="five" id="five"></div>
-    </div>
-  </section>
+  <h2>Microciclo activo</h2>
+  <div class="lx-panel">
+    <h3>Semana del 7 al 13 de diciembre</h3>
+    <p class="lx-note">50,5 km (≈ 54 previstos antes del resfriado): lunes de descanso (hecho), calidad de 5 × 10′ a ritmo de carrera el martes (hecha: 5:37 de media con FC 163–164), rodaje de 7–8 km el miércoles (omitido por resfriado, no se compensa), rodaje de 6–7 km y gimnasio ligero el jueves, rodaje de 7 km el viernes, descanso el sábado y tirada de 25 km el domingo 13. Nada se compensa.</p>
+    <div class="lx-tbox lx-micro"><table class="lx-t lx-tcol" data-source="weekplan daydetail"><thead></thead><tbody data-draw="microcol"></tbody></table></div>
+  </div>
+  <h2>Sesión clave: tirada larga de 25 km, domingo 13 de diciembre</h2>
+  <p class="lx-note">Tirada de 25 km con final progresivo. Los ritmos salen de la tirada de 24 km del 6 de diciembre (pestaña Última actividad): parcial negativo de 23 s/km, FC media de 149 y sin deriva. Se sube 1 km y el suelo de cada bloque baja 3–6 s/km.</p>
+  <div class="lx-panel">
+    <h3>Prescripción</h3>
+    <div class="lx-tbox"><table class="lx-t" data-source="session" data-row-key="id"><thead><tr><th data-field="block">Bloque</th><th data-field="volume">Distancia o duración</th><th data-field="intensity">Intensidad</th><th data-field="note">Notas de ejecución</th></tr></thead><tbody data-draw="sessrows"></tbody></table></div>
+  </div>
+  <div class="lx-grid">
+    <div class="lx-panel"><h3>Calentamiento</h3><div class="lx-cards" data-draw="cards" data-source="session" data-ds="session" data-filter="kind=warm" data-title="block" data-value="volume" data-text="note"></div></div>
+    <div class="lx-panel"><h3>Vuelta a la calma</h3><div class="lx-cards" data-draw="cards" data-source="session" data-ds="session" data-filter="kind=cool" data-title="block" data-value="volume" data-text="note"></div></div>
+  </div>
 
-  <footer>Datos de la cuenta de Garmin del atleta, leídos por la API. TRIMP (Banister, FC reposo 47 y máxima 201), ACWR y disposición son cálculos propios. Las conclusiones las redacta Claude con el protocolo del entrenador. Built with Claude Code.</footer>
+  <h2>Progresión y carga</h2>
+  <div class="lx-grid lx-wide">
+    <div class="lx-panel">
+      <h3>Kilómetros por semana</h3>
+      <p class="lx-note">Cada barra se divide por tipo de carrera con los mismos colores que el gráfico de ritmo medio. La banda sombreada es la referencia de volumen que se marcó el atleta; la línea discontinua, la media de las cuatro últimas semanas completas. La barra clara es la semana en curso.</p>
+      <div class="lx-chart" data-draw="weekchart" data-source="weeks kpis"></div>
+    </div>
+    <div class="lx-panel">
+      <h3>Fatiga frente a recuperación</h3>
+      <p class="lx-note">Carga de los últimos 7 días (TRIMP, estimación propia con FC reposo 47 y máxima 201) frente a la HRV nocturna.</p>
+      <div class="lx-chart" data-draw="fatiguechart" data-source="load"></div>
+    </div>
+  </div>
+  <div class="lx-panel">
+    <h3>Ritmo medio de cada carrera</h3>
+    <p class="lx-note">El tamaño es la distancia. Los ritmos medios de las sesiones de calidad incluyen calentamiento y recuperaciones, por eso quedan lejos de los ritmos de las series. La línea discontinua es el ritmo objetivo de maratón.</p>
+    <div class="lx-chart" data-draw="pacechart" data-source="runs kpis"></div>
+  </div>
+  <div class="lx-panel">
+    <h3>Sesiones desde el 27 de septiembre</h3>
+    <p class="lx-note">Garmin tiene actividades desde esa fecha. El esfuerzo percibido no está registrado en Garmin, así que no se puede calcular un RPE medio; el RIR no aplica a carrera. Los récords personales oficiales de Garmin no se han consultado.</p>
+    <div class="lx-tbox"><table class="lx-t" data-source="runs" data-row-key="id"><thead><tr><th data-field="date">Fecha</th><th data-field="type_label">Tipo</th><th data-field="km">km</th><th data-field="min">min</th><th data-field="pace">Ritmo</th><th data-field="hr">FC media</th><th data-field="maxhr">FC máx.</th><th data-field="elev">Desnivel +</th><th data-field="trimp">TRIMP</th></tr></thead><tbody data-draw="runrows"></tbody></table></div>
+  </div>
+
+
+  <h2>Alertas y predicciones</h2>
+  <p class="lx-note">Garmin no devuelve predicciones de carrera, Training Status ni carga aguda/crónica para esta cuenta. Lo que sigue son estimaciones propias a partir de tus actividades y tu biometría; ninguna es una probabilidad calculada.</p>
+  <div class="lx-grid">
+    <div class="lx-panel"><h3>Riesgo de lesión o sobreentrenamiento</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=risk" data-title="title" data-value="value" data-text="text"></div></div>
+    <div class="lx-panel"><h3>Próxima sesión</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=short" data-title="title" data-value="value" data-text="text"></div></div>
+    <div class="lx-panel"><h3>Ajuste recomendado</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=adjust" data-title="title" data-value="value" data-text="text"></div></div>
+    <div class="lx-panel"><h3>Hitos de aquí a Sevilla</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=milestone" data-title="title" data-value="value" data-text="text"></div></div>
+  </div>
+  <div class="lx-panel"><h3>Lo que dicen los datos</h3><div class="lx-cards" data-draw="cards" data-source="signals" data-ds="signals" data-filter="kind=insight" data-title="title" data-value="value" data-text="text"></div></div>
+  <div class="lx-panel">
+    <h3>Zonas de FC en tu reloj (carrera)</h3>
+    <div class="lx-tbox"><table class="lx-t" data-source="kpis" data-row-key="key"><thead><tr><th data-field="label">Zona</th><th data-field="value">Desde (ppm)</th><th data-field="note">Rango</th></tr></thead><tbody data-draw="zonerows"></tbody></table></div>
+  </div>
+</section>
+
+<section id="last" class="lx-pane" hidden>
+  <h2>Última actividad</h2>
+  <p class="lx-note" data-draw="lasthead" data-source="lastact">—</p>
+  <div class="lx-cards" data-draw="cards" data-source="lastact" data-ds="lastact" data-filter="kind=kpi" data-title="label" data-value="vtext" data-text="note"></div>
+  <div class="lx-grid">
+    <div class="lx-panel"><h3>Ritmo por tramo</h3><div class="lx-chart" data-draw="lappace" data-source="lastact"></div></div>
+    <div class="lx-panel"><h3>Frecuencia cardiaca por tramo</h3><div class="lx-chart" data-draw="lapheart" data-source="lastact"></div></div>
+  </div>
+  <div class="lx-grid">
+    <div class="lx-panel"><h3>Tiempo en cada zona de FC</h3><div class="lx-chart" data-draw="zonechart" data-source="lastact"></div></div>
+    <div class="lx-panel"><h3>Eficiencia frente a sesiones del mismo tipo</h3><p class="lx-note">Metros por minuto por cada ppm de FC media, frente a tus sesiones anteriores del mismo tipo (sesión completa; en calidad incluye calentamiento y recuperaciones). Más alto es más eficiente, pero el desnivel y el clima cambian la comparación.</p><div class="lx-chart" data-draw="cmpchart" data-source="lastact"></div></div>
+  </div>
+  <div class="lx-panel">
+    <h3>Parciales</h3>
+    <div class="lx-tbox"><table class="lx-t" data-source="lastact" data-row-key="id"><thead><tr><th data-field="desc">Tramo</th><th data-field="pace">Ritmo</th><th data-field="hr">FC media</th><th data-field="maxhr">FC máx.</th><th data-field="power">Potencia W</th><th data-field="cadence">Cadencia ppm</th><th data-field="up">Subida m</th><th data-field="down">Bajada m</th><th data-field="kcal">kcal</th></tr></thead><tbody data-draw="laprows"></tbody></table></div>
+  </div>
+  <h2>Dinámica de carrera</h2>
+  <div class="lx-cards" data-draw="cards" data-source="lastact" data-ds="lastact" data-filter="kind=dyn" data-title="label" data-value="vtext" data-text="note"></div>
+  <h2>Potencia y contexto</h2>
+  <div class="lx-grid">
+    <div class="lx-panel"><h3>Mejor potencia media por duración</h3><div class="lx-cards" data-draw="cards" data-source="lastact" data-ds="lastact" data-filter="kind=pcurve" data-title="label" data-value="vtext" data-text="note"></div></div>
+    <div class="lx-panel"><h3>Condiciones y datos que Garmin no da</h3><div class="lx-cards" data-draw="cards" data-source="lastact" data-ds="lastact" data-filter="kind=ctx" data-title="label" data-value="vtext" data-text="note"></div></div>
+  </div>
+  <h2>Conclusiones</h2>
+  <div class="lx-cards lx-wide" data-draw="cards" data-source="lastact" data-ds="lastact" data-filter="kind=concl" data-title="label" data-text="note"></div>
+</section>
+
 </div>
-
 <script>
-// ---------- datos (extraídos del panel real, 16 dic 2026) ----------
-const KPIS = [
-  {k:'Disposición (estimada)', v:'80', u:'/100', n:'Índice propio con sueño, HRV, FC en reposo y Body Battery', s:'ok'},
-  {k:'Carga aguda:crónica', v:'1,29', u:'', n:'TRIMP 7 d 640 frente a 496 de media. Por encima de 1,3, carga alta', s:'warn'},
-  {k:'HRV media 7 días', v:'80', u:'ms', n:'−11 % sobre la base (89,8). Garmin: BALANCED', s:'ok'},
-  {k:'FC en reposo', v:'44', u:'ppm', n:'Media 7 d de 45', s:'ok'},
-  {k:'VO2max', v:'43,8', u:'ml/kg/min', n:'+2,5 desde el 27 sep. Techo teórico ≈ 3:33, no predicción', s:'ok'},
-  {k:'Media 4 semanas', v:'39,8', u:'km', n:'Referencia de volumen: 50–55 km', s:'ok'}
-];
-const READY = [['Sueño',76,25,'6,25 h · puntuación 76'],['HRV',73,40,'Media 7 d −10,9 % sobre base'],['FC en reposo',100,10,'44 ppm (resta desde 45)'],['Body Battery',87,25,'Pico de la mañana']];
-const WEEKS = [['2026-09-28',39.11,487],['2026-10-05',37.95,444],['2026-10-12',40.94,473],['2026-10-19',43.62,524],['2026-10-26',42.75,473],['2026-11-02',38.28,430],['2026-11-09',42.81,489],['2026-11-16',43.09,463],['2026-11-23',35.1,380],['2026-11-30',48.86,520],['2026-12-07',50.53,599],['2026-12-14',20.23,193]];
-// [fecha, acwr, hrv]
-const DAILY = [['2026-10-03',null,84],['2026-10-04',null,86],['2026-10-05',null,98],['2026-10-06',null,95],['2026-10-07',null,93],['2026-10-08',null,79],['2026-10-09',null,88],['2026-10-10',null,103],['2026-10-11',null,93],['2026-10-12',null,95],['2026-10-13',null,90],['2026-10-14',null,90],['2026-10-15',null,87],['2026-10-16',null,93],['2026-10-17',null,98],['2026-10-18',null,74],['2026-10-19',null,89],['2026-10-20',null,68],['2026-10-21',null,null],['2026-10-22',null,65],['2026-10-23',null,66],['2026-10-24',1.12,82],['2026-10-25',1.09,72],['2026-10-26',1.09,70],['2026-10-27',1.08,71],['2026-10-28',1.08,64],['2026-10-29',1.11,70],['2026-10-30',1.03,76],['2026-10-31',1.31,78],['2026-11-01',0.99,62],['2026-11-02',0.99,85],['2026-11-03',1.0,79],['2026-11-04',0.98,84],['2026-11-05',0.95,84],['2026-11-06',0.82,90],['2026-11-07',0.81,90],['2026-11-08',0.9,77],['2026-11-09',1.1,100],['2026-11-10',0.94,91],['2026-11-11',0.83,89],['2026-11-12',0.94,90],['2026-11-13',0.94,74],['2026-11-14',0.5,null],['2026-11-15',1.02,90],['2026-11-16',0.75,96],['2026-11-17',1.01,80],['2026-11-18',1.11,93],['2026-11-19',0.97,77],['2026-11-20',1.01,67],['2026-11-21',1.03,99],['2026-11-22',1.0,92],['2026-11-23',1.0,75],['2026-11-24',0.92,86],['2026-11-25',0.94,66],['2026-11-26',0.95,71],['2026-11-27',1.06,74],['2026-11-28',1.1,77],['2026-11-29',0.86,70],['2026-11-30',0.86,68],['2026-12-01',0.94,85],['2026-12-02',1.01,70],['2026-12-03',1.01,76],['2026-12-04',1.04,67],['2026-12-05',1.2,86],['2026-12-06',1.12,99],['2026-12-07',1.21,94],['2026-12-08',1.16,88],['2026-12-09',1.0,94],['2026-12-10',1.14,86],['2026-12-11',0.97,73],['2026-12-12',1.09,82],['2026-12-13',1.22,null],['2026-12-14',1.22,92],['2026-12-15',1.18,74],['2026-12-16',1.29,75]];
-const PHASES = [
-  {n:'Base y volumen', a:'26 oct', b:'29 nov', st:'done', g:'Consolidar 45–50 km semanales y una tirada de 23 km sin deterioro.', c:'Cerrada el 29 nov: tirada de 23 km con los últimos 3 a 6:05 y HRV fuera de LOW. El criterio de 4 semanas > 42 km no se cumplió, y se dice.'},
-  {n:'Umbral y resistencia', a:'30 nov', b:'27 dic', st:'now', g:'Subir el tiempo de calidad a 40′ o más a ritmo de umbral, sin deriva.', c:'2 × 25′ a 5:38–5:45 con FC ≤ 165 · tirada de 26 km.'},
-  {n:'Específica de maratón', a:'28 dic', b:'31 ene', st:'next', g:'Sostener 5:41 con fatiga: 10–12 km a ritmo al final de tiradas de 28–32 km.', c:'12 km a 5:41–5:45 al final de 32 km · deriva de FC < 5 %.'},
-  {n:'Taper', a:'1 feb', b:'21 feb', st:'next', g:'Llegar fresco: −20 %, −40 % y semana de carrera.', c:'HRV en rango base · sueño ≥ 7 h · sin molestias.'}
-];
-const MILES = [
-  ['29 nov · cierre de base','Cumplido en ritmo, con matiz','23,0 km con los últimos 3 a 6:05 (criterio: 6:15 o mejor) y HRV fuera de LOW 5 días. Las 4 semanas > 42 km no se cumplieron (38,3 · 42,8 · 43,1 · 35,1).','ok'],
-  ['27 dic · cierre de umbral','2 × 25′ a 5:38–5:45','El 8 dic, 5 × 10′ a 5:37 con FC 163–164 ya cumple ritmo y FC en bloques de 10′. El 2 × 25′ pasa a la semana del 21 al cumplirse la puerta (FC ≤ 165 y subida ≤ 5 ppm).','info'],
-  ['10 ene · primer ritmo largo','28 km con 8 km a 5:41','Últimos 8 km a 5:41–5:48 con deriva de FC < 5 % y sin pérdida de técnica.','info'],
-  ['24 ene · ensayo general','32 km con 12 km a 5:41','12 km finales a 5:41–5:45. Con ese resultado, el sub-4 deja de ser una hipótesis.','info']
-];
-const WATCH = [['HRV','Media < 70 ms o LOW varios días','80 ms · BALANCED','ok'],['FC en reposo','≥ 47 ppm','44 ppm','ok'],['Sueño','< 6,5 h o puntuación < 70','6,25 h · 76 (una noche, no racha)','warn'],['Respiración nocturna','≥ 15 rpm','12 rpm','ok'],['Estrés','> 35 de media 7 d','27','ok']];
-const INSIGHTS = [
-  ['Progresión de la calidad','24′ → 32′ → 36′ → 45′ → 50′','Del 3 × 12′ del 27 oct al 5 × 10′ del 8 dic (5:37 de media con FC 163–164). Con la puerta cumplida, el 2 × 25′ entra la semana del 21 dic, a 5:40–5:42 y no más rápido.'],
-  ['Tirada de 25 km del 13 dic','6:27/km · FC 162 · TRIMP ≈ 323','Las dos puertas fallaron (FC 161 en el km 12 frente a < 152; 170 en el km 20 frente a ≤ 160) y el 57 % del tiempo fue en Z4. Frente a los 24 km del 6 dic, FC 10–13 ppm mayor con 10 s/km más rápido. La puerta existe para detectar justo esto.'],
-  ['Sensor de FC: banda frente a reloj','No comparable','Hasta el 24 nov, banda de pecho; del 25 nov al 15 dic, solo reloj; desde el 16 dic, banda otra vez. Nunca se han medido a la vez, así que no se puede saber cuánta parte de la FC más baja es forma y cuánta es sensor.'],
-  ['VO2max 43,8','Equivale a ≈ 3:33','Por la fórmula de Daniels. Es un techo teórico, no una predicción: lo que decide el sub-4 es la resistencia muscular después del km 28.'],
-  ['Datos que Garmin no publica','Estimaciones propias','Training Status, Training Readiness, carga aguda/crónica, predicciones, umbral de lactato y Endurance Score vienen vacíos en esta cuenta. Por eso el ACWR y la disposición se calculan aquí.']
-];
-const ACT = [['Distancia','7,00','km','Plan: 7–8 km'],['Ritmo medio','7:16','/km','Dentro de 7:10–7:40'],['FC media','141','ppm','Máx. 159 en la subida del km 7'],['TRIMP','≈ 64','','Sesión barata tras la calidad'],['Potencia:FC','2,19 → 2,14','W/ppm','Coste cardíaco estable'],['Desnivel','+58','m','8,9 °C · 76 % humedad']];
-const LAPS = [[1,456,139,21],[2,438,137,0],[3,432,137,0],[4,423,139,4],[5,431,143,6],[6,430,144,6],[7,443,149,21]];
-const ZONES = [['Z1 · 101–120',0.4,0.8],['Z2 · 121–140',20.5,40.4],['Z3 · 141–160',29.9,58.8],['Z4 · 161–180',0,0],['Z5 · 181–201',0,0]];
-const EFF = [['21 oct',0.974],['23 oct',0.965],['28 oct',0.934],['30 oct',0.962],['4 nov',0.987],['12 nov',0.946],['2 dic',0.965],['4 dic',0.934],['10 dic',0.938],['16 dic',0.973]];
-const FIVE = [
-  ['1 · Valoración general','Rodaje Z2 cumplido: 7,00 km a 7:16 con FC media 141, dentro de 7:10–7:40 y de FC < 145. Sustituye al rodaje del martes, porque la calidad se hizo el 15 dic. Carga ≈ 64 y Body Battery −8: una sesión barata un día después de la calidad.'],
-  ['2 · Análisis de datos','Km a 7:36 · 7:18 · 7:12 · 7:03 · 7:11 · 7:10 · 7:23 con FC 139 / 137 / 137 / 139 / 143 / 144 / 149. Los km 1 y 7 llevan +21 m cada uno (el km 7 explica el 7:23 y la FC de 149). Z2 el 40 % del tiempo y Z3 el 59 %; Z4 y Z5, nada. Eficiencia 0,974, en la parte alta de los rodajes desde octubre (0,93–0,99). Potencia:FC estable en 2,19 → 2,14 W/ppm.'],
-  ['3 · Sensaciones y clima','Muy buenas sensaciones y la pesadez de piernas baja cada día. Se toma como dato real junto al reloj: coincide con una FC estable y un coste cardíaco bajo, con la subida del km 7 como única excepción. 8,9 °C y 76 % de humedad.'],
-  ['4 · Qué significa para la maratón','Tres días después de la tirada de 25 km y uno después de la calidad, un rodaje con FC 141 a 7:16 indica buena absorción de la carga. La tirada de 26 km del domingo sigue en pie con sus puertas de FC.'],
-  ['5 · Decisión para la próxima sesión','Jueves: sin gimnasio (no hay tiempo) y no se compensa. Viernes: rodaje Z2 de 7 km con FC < 145. Sábado: descanso. Domingo: 26 km con las puertas de los km 12 y 20. Semana del 21: 2 × 25′ a 5:40–5:42 con FC ≤ 165.']
-];
-const UNKNOWN = 'Cuánta parte de la FC de hoy es del sensor y cuánta de forma (banda y reloj nunca se midieron a la vez); si volverán los picos de la banda; el estado del resfriado; el efecto numérico de entrenamiento y el tiempo de recuperación (Garmin no los da).';
+(function(){
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fd=s=>{const p=String(s).split('-');return (+p[2])+' '+MES[+p[1]-1]};
+const pd=s=>new Date(s+'T00:00:00Z');
+const nf=(v,d=0)=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const ps=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const get=id=>{const d=dash.data(id);return d.status==='ok'?d.data:null};
+const kv=k=>{const r=get('kpis');return r?r.find(x=>x.key===k)||null:null};
+const ax=g=>{g.attr('font-size',null).attr('font-family',null);g.selectAll('text').attr('class','lx-tick');g.selectAll('.domain').attr('stroke','var(--cds-chart-axis)');g.selectAll('.tick line').attr('stroke','var(--cds-chart-grid)')};
+const C=i=>dash.colors[i%dash.colors.length];
+function box(el,h){el.replaceChildren();el.classList.remove('dash-skeleton');el.style.position='relative';el.style.minHeight=h+'px';
+  const w=Math.max(300,Math.round(el.clientWidth)||640);
+  const svg=d3.select(el).append('svg').attr('width','100%').attr('viewBox','0 0 '+w+' '+h).attr('role','img');
+  const tt=document.createElement('div');tt.className='lx-tt';tt.hidden=true;el.appendChild(tt);
+  return {svg,w,h,tt,el};}
+function show(c,e,lines){c.tt.replaceChildren(...lines.map((t,i)=>{const d=document.createElement('div');d.textContent=t;if(i===0)d.className='h';return d}));
+  c.tt.hidden=false;const r=c.el.getBoundingClientRect();const tw=c.tt.offsetWidth;let x=e.clientX-r.left+12;if(x+tw>r.width)x=Math.max(0,e.clientX-r.left-tw-12);
+  c.tt.style.left=x+'px';c.tt.style.top=Math.max(0,e.clientY-r.top-8)+'px';}
+const hide=c=>{c.tt.hidden=true};
+function legend(c,items){const d=document.createElement('div');d.className='lx-leg';items.forEach(([t,col,shape])=>{const s=document.createElement('span');const i=document.createElement('i');i.style.background=col;i.className=shape==='line'?'ln':shape==='dot'?'dt':'sq';s.append(i,document.createTextNode(t));d.append(s)});c.el.insertBefore(d,c.el.firstChild);}
+function fill(tb,rows,cols,keyf){tb.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r[keyf];if(r.status)tr.dataset.status=r.status;
+  cols.forEach(([f,fn])=>{const td=document.createElement('td');const v=r[f];td.textContent=(v==null||v==='')?'—':(fn?fn(v,r):String(v));tr.appendChild(td)});return tr}));}
 
-// ---------- utilidades ----------
-const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const nf = (v, d = 0) => new Intl.NumberFormat('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d}).format(v);
-const pace = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
-const mes = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const fday = (d) => d.getUTCDate() + ' ' + mes[d.getUTCMonth()];
-const P = (s) => new Date(s + 'T00:00:00Z');
-const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => k === 'class' ? e.className = v : e.setAttribute(k, v)); kids.forEach((k) => e.append(k)); return e; };
-function tip(host) { const t = el('div', {class: 'tip'}); host.append(t); return {show(ev, txt) { t.textContent = txt; t.style.opacity = 1; const b = host.getBoundingClientRect(); let x = ev.clientX - b.left + 12; if (x + t.offsetWidth > b.width) x = ev.clientX - b.left - t.offsetWidth - 12; t.style.left = Math.max(0, x) + 'px'; t.style.top = (ev.clientY - b.top - 34) + 'px'; }, hide() { t.style.opacity = 0; }}; }
+document.querySelectorAll('.lx-tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.lx-tabs button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+  document.querySelectorAll('.lx-pane').forEach(p=>{p.hidden=p.id!==b.dataset.tab});}));
 
-// ---------- contenido estático ----------
-function tiles(id, rows) {
-  document.getElementById(id).replaceChildren(...rows.map((r) => el('div', {class: 'tile ' + (r.s || '')}, el('div', {class: 'k'}, ...(r.s ? [el('span', {class: 'dot'})] : []), r.k), el('div', {class: 'v'}, r.v + ' ', el('small', {}, r.u)), el('div', {class: 'n'}, r.n))));
-}
-tiles('tiles', KPIS);
-tiles('act-tiles', ACT.map(([k, v, u, n]) => ({k, v, u, n})));
-document.getElementById('readiness').replaceChildren(...READY.map(([k, sc, w, n]) => { const t = el('div', {class: 'track'}, el('span')); t.firstChild.style.width = sc + '%'; return el('div', {class: 'row'}, el('span', {title: n}, k), t, el('span', {class: 'num'}, sc + ' · ' + w + ' %')); }));
-document.getElementById('zones').replaceChildren(...ZONES.map(([k, m, p], i) => { const t = el('div', {class: 'track'}, el('span')); t.firstChild.style.width = p + '%'; t.firstChild.style.background = ['var(--c4)', 'var(--c3)', 'var(--c1)', 'var(--c2)', 'var(--bad)'][i]; return el('div', {class: 'row'}, el('span', {}, k), t, el('span', {class: 'num'}, nf(m, 1) + ' min')); }));
-document.getElementById('phases').replaceChildren(...PHASES.map((p) => el('div', {class: 'phase ' + p.st}, el('div', {class: 'when'}, p.a + ' – ' + p.b), el('h3', {}, p.n, el('span', {class: 'badge'}, p.st === 'done' ? 'cerrada' : p.st === 'now' ? 'en curso' : 'próxima')), el('p', {}, p.g), el('div', {class: 'crit'}, 'Criterio: ' + p.c))));
-document.getElementById('milestones').replaceChildren(...MILES.map(([t, v, x, s]) => el('li', {}, el('div', {class: 't'}, el('span', {}, el('span', {class: 'dot ' + s}), t), el('span', {}, v)), el('p', {}, x))));
-document.getElementById('watch').replaceChildren(...WATCH.map(([a, b, c, s]) => el('tr', {}, el('td', {}, a), el('td', {}, b), el('td', {}, el('span', {class: 'dot ' + s}), c))));
-document.getElementById('insights').replaceChildren(...INSIGHTS.map(([t, v, x]) => el('li', {}, el('div', {class: 't'}, el('span', {}, t), el('span', {}, v)), el('p', {}, x))));
-document.getElementById('five').replaceChildren(...FIVE.map(([t, x]) => el('div', {}, el('b', {}, t), el('p', {}, x))), el('div', {class: 'unk'}, el('b', {}, 'Lo que no se puede determinar'), el('p', {}, UNKNOWN)));
+dash.draw('take',el=>{const r=get('signals');if(!r)return;const t=r.find(x=>x.kind==='takeaway');el.textContent=t?t.text:'—'});
+dash.draw('days',el=>{const r=kv('race_date');if(!r)return;el.textContent=nf(Math.max(0,Math.ceil((Date.parse(r.value+'T00:00:00Z')-Date.now())/864e5)))});
+dash.draw('kpi',el=>{const row=kv((el.dataset.where||'').split('=')[1]);if(!row){el.textContent='—';return}
+  const v=row[el.dataset.field];const dec=+(el.dataset.dec||0);
+  el.textContent=v==null?'—':(el.dataset.fmt==='pace'?ps(v):(typeof v==='number'?nf(v,dec):String(v)));
+});
+dash.draw('tstate',el=>{const row=kv(el.dataset.key);el.textContent='';if(row&&row.status)el.dataset.status=row.status});
 
-// ---------- gráficos ----------
-function svgFor(id, H) { const host = document.getElementById(id); host.querySelectorAll('svg,.tip').forEach((n) => n.remove()); const W = host.clientWidth || 600; const svg = d3.select(host).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`); return {host, svg, W, H}; }
-function yAxis(svg, y, x0, x1, fmt) { y.ticks(4).forEach((v) => { svg.append('line').attr('x1', x0).attr('x2', x1).attr('y1', y(v)).attr('y2', y(v)).style('stroke', css('--grid')); svg.append('text').attr('x', x0 - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').text(fmt(v)); }); }
+dash.draw('cards',el=>{const rows=get(el.dataset.ds);if(!rows)return;const [fk,fv]=el.dataset.filter.split('=');
+  el.replaceChildren(...rows.filter(r=>r[fk]===fv).map(r=>{const c=document.createElement('div');c.className='lx-card';c.dataset.status=r.status||'info';
+    const h=document.createElement('div');h.className='lx-ch';const t=document.createElement('strong');t.textContent=r[el.dataset.title];h.append(t);
+    const vf=el.dataset.value;if(vf&&r[vf]&&r[vf]!=='—'){const v=document.createElement('span');v.className='lx-cv';v.textContent=r[vf];h.append(v)}
+    const p=document.createElement('p');p.textContent=r[el.dataset.text];c.append(h,p);return c}));});
 
-function drawAcwr() {
-  const {host, svg, W, H} = svgFor('c-acwr', 220), m = {l: 34, r: 10, t: 8, b: 22};
-  const rows = DAILY.filter((d) => d[1] != null).map(([f, a]) => ({t: P(f), a}));
-  const x = d3.scaleUtc(d3.extent(rows, (r) => r.t), [m.l, W - m.r]), y = d3.scaleLinear([0.4, 1.5], [H - m.b, m.t]);
-  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(1.3)).attr('height', y(0.8) - y(1.3)).style('fill', css('--c3')).style('opacity', .12);
-  yAxis(svg, y, m.l, W - m.r, (v) => nf(v, 1));
-  x.ticks(4).forEach((t) => svg.append('text').attr('x', x(t)).attr('y', H - 4).attr('text-anchor', 'middle').text(fday(t)));
-  svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.a))).style('fill', 'none').style('stroke', css('--c1')).style('stroke-width', 2);
-  const last = rows[rows.length - 1];
-  svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.a)).attr('r', 4).style('fill', css('--warn'));
-  svg.append('text').attr('class', 'lbl').attr('x', x(last.t) - 6).attr('y', y(last.a) - 8).attr('text-anchor', 'end').text(nf(last.a, 2));
-  hover(host, svg, rows, x, m, H, (r) => `${fday(r.t)} · ACWR ${nf(r.a, 2)}`);
-}
-function hover(host, svg, rows, x, m, H, txt) {
-  const tp = tip(host), g = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', css('--muted')).style('opacity', 0);
-  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', Math.max(0, x.range()[1] - m.l)).attr('height', H).style('fill', 'transparent')
-    .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = rows.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a); g.attr('x1', x(r.t)).attr('x2', x(r.t)).style('opacity', .5); tp.show(ev, txt(r)); })
-    .on('pointerleave', () => { g.style('opacity', 0); tp.hide(); });
-}
-function drawWeeks() {
-  const {host, svg, W, H} = svgFor('c-weeks', 230), m = {l: 34, r: 40, t: 10, b: 22};
-  const rows = WEEKS.map(([w, km, tr]) => ({w, t: P(w), km, tr, cur: w === '2026-12-14'}));
-  const x = d3.scaleBand(rows.map((r) => r.w), [m.l, W - m.r]).padding(.28);
-  const y = d3.scaleLinear([0, 60], [H - m.b, m.t]), y2 = d3.scaleLinear([0, 700], [H - m.b, m.t]);
-  yAxis(svg, y, m.l, W - m.r, (v) => v + ' km');
-  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(55)).attr('height', y(50) - y(55)).style('fill', css('--c1')).style('opacity', .08);
-  svg.append('text').attr('x', W - m.r + 4).attr('y', y(52.5) + 4).style('font-size', '11px').text('50–55');
-  const tp = tip(host);
-  rows.forEach((r, i) => {
-    svg.append('rect').attr('x', x(r.w)).attr('width', x.bandwidth()).attr('y', y(r.km)).attr('height', y(0) - y(r.km)).attr('rx', 3).style('fill', css('--c1')).style('opacity', r.cur ? .4 : 1)
-      .on('pointermove', (ev) => tp.show(ev, `Semana del ${fday(r.t)}: ${nf(r.km, 1)} km · TRIMP ${r.tr}${r.cur ? ' (en curso)' : ''}`)).on('pointerleave', () => tp.hide());
-    if (i % Math.ceil(rows.length / Math.max(3, Math.floor((W - 80) / 60))) === 0) svg.append('text').attr('x', x(r.w) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(fday(r.t));
+dash.draw('phasecards',el=>{const ph=get('phases');if(!ph)return;
+  el.replaceChildren(...ph.map((r,i)=>{const c=document.createElement('div');c.className='lx-card lx-ph';c.style.borderLeftColor=C(i);
+    const h=document.createElement('div');h.className='lx-ch';const t=document.createElement('strong');t.textContent=r.phase;const v=document.createElement('span');v.className='lx-chip';v.textContent=r.status;h.append(t,v);
+    const d=document.createElement('p');d.textContent=fd(r.start)+' – '+fd(r.end);
+    const g=document.createElement('p');g.textContent='Objetivo: '+r.goal;
+    const s=document.createElement('p');s.textContent='Éxito: '+r.success;c.append(h,d,g,s);return c}));});
+
+dash.draw('readyrows',el=>{const r=get('kpis');if(!r)return;fill(el,r.filter(x=>x.key.startsWith('rd_')),[['label'],['value',(v,x)=>nf(v,v%1?2:0)+' '+x.unit],['score'],['weight'],['note']],'key')});
+dash.draw('zonerows',el=>{const r=get('kpis');if(!r)return;fill(el,r.filter(x=>/^zone\d$/.test(x.key)),[['label'],['value'],['note']],'key')});
+dash.draw('runrows',el=>{const r=get('runs');if(!r)return;fill(el,r.slice().sort((a,b)=>b.date.localeCompare(a.date)),[['date',v=>fd(v)],['type_label'],['km',v=>nf(v,2)],['min'],['pace'],['hr'],['maxhr'],['elev'],['trimp']],'id')});
+const LA=()=>get('lastact');
+const dm=s=>{const p=s.split('-');return (+p[2])+'/'+(+p[1])};
+dash.draw('lasthead',el=>{const r=LA();if(!r)return;const p=r.find(x=>x.key==='place'),w=r.find(x=>x.key==='weather');el.textContent=p&&w?p.value+' · '+p.note+' · '+w.value+' · '+w.note:'—'});
+dash.draw('laprows',el=>{const r=LA();if(!r)return;fill(el,r.filter(x=>x.kind==='lap'),[['desc'],['pace'],['hr'],['maxhr'],['power'],['cadence',v=>nf(v,1)],['up'],['down'],['kcal']],'id')});
+dash.draw('lappace',el=>{const r=LA(),k=kv('goal_pace_s');if(!r)return;const d=r.filter(x=>x.kind==='lap'),avg=r.find(x=>x.key==='pace');const c=box(el,260);
+  const m={t:26,r:10,b:40,l:44},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scaleBand().domain(d.map(a=>a.label)).range([0,iw]).padding(.25),y=d3.scaleLinear().domain([480,Math.floor(Math.min(...d.map(a=>a.pace_s))/20)*20-20]).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(ps)).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickValues(d.filter((a,i)=>d.length<=16||i%3===0).map(a=>a.label)).tickFormat(l=>l.replace('km ',''))).call(ax);
+  g.selectAll('.b').data(d).join('rect').attr('x',a=>x(a.label)).attr('width',x.bandwidth()).attr('y',a=>y(a.pace_s)).attr('height',a=>ih-y(a.pace_s)).attr('fill',C(2))
+    .on('mousemove',(e,a)=>show(c,e,[a.desc||a.label,a.pace+'/km','FC '+a.hr+' ppm (máx. '+a.maxhr+')','Potencia '+a.power+' W · cadencia '+nf(a.cadence,1)+' ppm','+'+a.up+' / −'+a.down+' m'])).on('mouseleave',()=>hide(c));
+  if(iw/d.length>=36)g.selectAll('.t').data(d).join('text').attr('class','lx-lab').attr('text-anchor','middle').attr('x',a=>x(a.label)+x.bandwidth()/2).attr('y',a=>y(a.pace_s)-5).text(a=>a.pace);
+  if(avg)g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(avg.value)).attr('y2',y(avg.value)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+  legend(c,[['Ritmo del tramo',C(2)],['Media de la sesión','var(--cds-chart-reference)','line']]);});
+dash.draw('lapheart',el=>{const r=LA(),z3=kv('zone3'),z4=kv('zone4');if(!r||!z3||!z4)return;const d=r.filter(x=>x.kind==='lap');const c=box(el,260);
+  const m={t:12,r:10,b:40,l:36},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scalePoint().domain(d.map(a=>a.label)).range([0,iw]).padding(.5),y=d3.scaleLinear().domain([120,Math.max(180,Math.ceil(d3.max(d,a=>a.maxhr)/10)*10)]).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw)).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickValues(d.filter((a,i)=>d.length<=16||i%3===0).map(a=>a.label)).tickFormat(l=>l.replace('km ',''))).call(ax);
+  [z3.value,z4.value].forEach(v=>g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3'));
+  g.append('path').datum(d).attr('fill','none').attr('stroke',C(1)).attr('stroke-width',2).attr('stroke-linejoin','round').attr('d',d3.line().x(a=>x(a.label)).y(a=>y(a.hr)));
+  g.selectAll('.h').data(d).join('circle').attr('cx',a=>x(a.label)).attr('cy',a=>y(a.hr)).attr('r',4).attr('fill',C(1));
+  g.selectAll('.mx').data(d).join('circle').attr('cx',a=>x(a.label)).attr('cy',a=>y(a.maxhr)).attr('r',3.5).attr('fill','none').attr('stroke',C(0)).attr('stroke-width',1.5);
+  g.selectAll('.hit').data(d).join('rect').attr('x',a=>x(a.label)-iw/d.length/2).attr('width',iw/d.length).attr('y',0).attr('height',ih).attr('fill','transparent')
+    .on('mousemove',(e,a)=>show(c,e,[a.desc||a.label,'FC media '+a.hr+' ppm','FC máxima '+a.maxhr+' ppm','Ritmo '+a.pace+'/km'])).on('mouseleave',()=>hide(c));
+  legend(c,[['FC media',C(1),'dot'],['FC máxima',C(0),'dot'],['Inicio de Z3 (141) y de Z4 (161)','var(--cds-chart-reference)','line']]);});
+dash.draw('zonechart',el=>{const r=LA();if(!r)return;const d=r.filter(x=>x.kind==='zone');const c=box(el,260);
+  const m={t:12,r:90,b:30,l:34},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const y=d3.scaleBand().domain(d.map(a=>a.zone)).range([0,ih]).padding(.25),x=d3.scaleLinear().domain([0,Math.max(40,Math.ceil(d3.max(d,a=>a.min)/10)*10)]).range([0,iw]);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).ticks(4).tickSize(-ih).tickPadding(8)).call(ax);
+  g.append('g').call(d3.axisLeft(y).tickSize(0).tickPadding(8)).call(ax);
+  g.selectAll('.b').data(d).join('rect').attr('x',0).attr('y',a=>y(a.zone)).attr('height',y.bandwidth()).attr('width',a=>x(a.min)).attr('fill',(a,i)=>C(i))
+    .on('mousemove',(e,a)=>show(c,e,[a.zone+' · '+a.range,nf(a.min,1)+' min ('+nf(a.pct,1)+' %)'])).on('mouseleave',()=>hide(c));
+  g.selectAll('.t').data(d).join('text').attr('class','lx-lab').attr('x',a=>x(a.min)+6).attr('y',a=>y(a.zone)+y.bandwidth()/2+4).text(a=>nf(a.min,1)+' min · '+nf(a.pct,0)+' %');
   });
-  svg.append('path').datum(rows.filter((r) => !r.cur)).attr('d', d3.line().x((r) => x(r.w) + x.bandwidth() / 2).y((r) => y2(r.tr))).style('fill', 'none').style('stroke', css('--c2')).style('stroke-width', 2);
-  rows.filter((r) => !r.cur).forEach((r) => svg.append('circle').attr('cx', x(r.w) + x.bandwidth() / 2).attr('cy', y2(r.tr)).attr('r', 3).style('fill', css('--c2')).style('pointer-events', 'none'));
-}
-function drawHrv() {
-  const {host, svg, W, H} = svgFor('c-hrv', 220), m = {l: 40, r: 10, t: 8, b: 22};
-  const rows = DAILY.map(([f, , h]) => ({t: P(f), h})).filter((r) => r.h != null);
-  rows.forEach((r, i) => { const w = rows.slice(Math.max(0, i - 6), i + 1); r.m = d3.mean(w, (d) => d.h); });
-  const x = d3.scaleUtc(d3.extent(rows, (r) => r.t), [m.l, W - m.r]), y = d3.scaleLinear([55, 110], [H - m.b, m.t]);
-  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(89.8 + 6.8)).attr('height', y(89.8 - 6.8) - y(89.8 + 6.8)).style('fill', css('--c3')).style('opacity', .12);
-  yAxis(svg, y, m.l, W - m.r, (v) => v + ' ms');
-  x.ticks(4).forEach((t) => svg.append('text').attr('x', x(t)).attr('y', H - 4).attr('text-anchor', 'middle').text(fday(t)));
-  rows.forEach((r) => svg.append('circle').attr('cx', x(r.t)).attr('cy', y(r.h)).attr('r', 2.6).style('fill', css('--c4')).style('opacity', .55));
-  svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.m))).style('fill', 'none').style('stroke', css('--c4')).style('stroke-width', 2);
-  hover(host, svg, rows, x, m, H, (r) => `${fday(r.t)} · noche ${r.h} ms · media 7 d ${nf(r.m, 0)} ms`);
-}
-function drawLaps() {
-  const {host, svg, W, H} = svgFor('c-laps', 230), m = {l: 40, r: 40, t: 10, b: 22};
-  const x = d3.scaleBand(LAPS.map((l) => l[0]), [m.l, W - m.r]).padding(.3);
-  const y = d3.scaleLinear([480, 400], [H - m.b, m.t]), y2 = d3.scaleLinear([125, 160], [H - m.b, m.t]);
-  [400, 420, 440, 460, 480].forEach((v) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', css('--grid')); svg.append('text').attr('x', m.l - 6).attr('y', y(v) + 4).attr('text-anchor', 'end').text(pace(v)); });
-  [130, 140, 150, 160].forEach((v) => svg.append('text').attr('x', W - m.r + 6).attr('y', y2(v) + 4).style('fill', css('--c2')).text(v));
-  const tp = tip(host);
-  LAPS.forEach(([k, p, hr, up]) => {
-    svg.append('rect').attr('x', x(k)).attr('width', x.bandwidth()).attr('y', y(p)).attr('height', y(480) - y(p)).attr('rx', 3).style('fill', css('--c1'))
-      .on('pointermove', (ev) => tp.show(ev, `Km ${k}: ${pace(p)} /km · FC ${hr} · +${up} m`)).on('pointerleave', () => tp.hide());
-    svg.append('text').attr('x', x(k) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('km ' + k);
-  });
-  svg.append('path').datum(LAPS).attr('d', d3.line().x((l) => x(l[0]) + x.bandwidth() / 2).y((l) => y2(l[2]))).style('fill', 'none').style('stroke', css('--c2')).style('stroke-width', 2).style('pointer-events', 'none');
-  LAPS.forEach((l) => svg.append('circle').attr('cx', x(l[0]) + x.bandwidth() / 2).attr('cy', y2(l[2])).attr('r', 3.5).style('fill', css('--c2')).style('pointer-events', 'none'));
-}
-function drawEff() {
-  const {host, svg, W, H} = svgFor('c-eff', 200), m = {l: 44, r: 10, t: 10, b: 22};
-  const x = d3.scaleBand(EFF.map((e) => e[0]), [m.l, W - m.r]).padding(.3), y = d3.scaleLinear([0.9, 1.0], [H - m.b, m.t]);
-  yAxis(svg, y, m.l, W - m.r, (v) => nf(v, 2));
-  const tp = tip(host);
-  EFF.forEach(([d, e], i) => {
-    const cur = i === EFF.length - 1;
-    svg.append('rect').attr('x', x(d)).attr('width', x.bandwidth()).attr('y', y(e)).attr('height', y(0.9) - y(e)).attr('rx', 3).style('fill', cur ? css('--c2') : css('--c1')).style('opacity', cur ? 1 : .55)
-      .on('pointermove', (ev) => tp.show(ev, `${d}: eficiencia ${nf(e, 3)}`)).on('pointerleave', () => tp.hide());
-    if (W > 520 || i % 2 === 0 || cur) svg.append('text').attr('x', x(d) + x.bandwidth() / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('fill', cur ? css('--fg') : null).text(d);
-  });
-}
-const DRAW = {p1: [drawAcwr, drawWeeks, drawHrv], p2: [], p3: [drawLaps, drawEff]};
-let current = 'p1';
-const redraw = () => DRAW[current].forEach((f) => f());
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach((o) => o.setAttribute('aria-selected', o === b ? 'true' : 'false'));
-  document.querySelectorAll('.panel').forEach((p) => p.hidden = p.id !== b.dataset.p);
-  current = b.dataset.p; redraw();
-}));
-let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) > 30) { lw = innerWidth; redraw(); } });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
-redraw();
+dash.draw('cmpchart',el=>{const r=LA();if(!r)return;const d=r.filter(x=>x.kind==='cmp');if(!d.length)return;const c=box(el,260);
+  const m={t:12,r:10,b:46,l:44},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scalePoint().domain(d.map(a=>a.date)).range([0,iw]).padding(.4),y=d3.scaleLinear().domain([Math.floor((Math.min(...d.map(a=>a.eff))-.02)*50)/50,Math.ceil((Math.max(...d.map(a=>a.eff))+.02)*50)/50]).range([ih,0]);
+  const prev=d.filter(a=>!a.current).map(a=>a.eff).sort((a,b)=>a-b),med=prev.length%2?prev[(prev.length-1)/2]:(prev[prev.length/2-1]+prev[prev.length/2])/2;
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(v=>nf(v,2))).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickValues(d.filter((a,i)=>i%2===d.length%2||a.current).map(a=>a.date)).tickFormat(dm)).call(ax);
+  g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(med)).attr('y2',y(med)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+  g.selectAll('.p').data(d).join('circle').attr('cx',a=>x(a.date)).attr('cy',a=>y(a.eff)).attr('r',a=>a.current?6:4.5).attr('fill',a=>a.current?C(0):C(2)).attr('stroke','var(--color-bg)')
+    .on('mousemove',(e,a)=>show(c,e,[dm(a.date)+(a.current?' · esta sesión':''),nf(a.km,1)+' km a '+a.pace+'/km · FC '+a.hr+' ppm','Desnivel +'+a.elev+' m','Eficiencia '+nf(a.eff,3)])).on('mouseleave',()=>hide(c));
+  legend(c,[['Sesiones anteriores',C(2),'dot'],['Esta sesión',C(0),'dot'],['Mediana de los anteriores','var(--cds-chart-reference)','line']]);});
+dash.draw('sessrows',el=>{const r=get('session');if(!r)return;fill(el,r.filter(x=>x.kind==='run'),[['block'],['volume'],['intensity'],['note']],'id')});
+
+let selSleep='all',selHrv='all';
+const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mname=m=>{const t=MESN[+m.slice(5)-1];return t[0].toUpperCase()+t.slice(1)};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sdv=a=>{if(a.length<2)return null;const m=avg(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))};
+const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const hmc=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const mins=h=>nf(Math.round(h*60))+' min';
+const monthsOf=b=>[...new Set(b.map(r=>r.date.slice(0,7)))].sort();
+const periodOf=(b,sel)=>sel==='all'?b:b.filter(r=>r.date.startsWith(sel));
+const pick=(a,f,mx)=>a.reduce((p,r)=>(p==null||(mx?f(r)>f(p):f(r)<f(p)))?r:p,null);
+function mkSeg(ms,sel,onPick){const d=document.createElement('div');d.className='lx-seg';d.setAttribute('role','group');
+  [['all','Total']].concat(ms.map(m=>[m,mname(m)])).forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(k===sel));b.addEventListener('click',()=>onPick(k));d.append(b)});return d}
+function mkTile(label,value,unit,note,status){const t=document.createElement('div');t.className='lx-tile';if(status)t.dataset.status=status;const l=document.createElement('span');l.className='lx-l';l.textContent=label;const r=document.createElement('div');r.className='lx-vrow';const v=document.createElement('b');v.className='lx-v';v.textContent=value;r.append(v);
+  if(unit){const u=document.createElement('span');u.className='lx-l';u.textContent=unit;r.append(u)}t.append(l,r);if(note){const sm=document.createElement('small');sm.textContent=note;t.append(sm)}return t}
+function mkTiles(list){const d=document.createElement('div');d.className='lx-tiles';list.forEach(t=>d.append(t));return d}
+function mkList(items){const u=document.createElement('ul');u.className='lx-cm';items.filter(Boolean).forEach(t=>{const li=document.createElement('li');li.textContent=t;u.append(li)});return u}
+const perLabel=(sel,per)=>sel==='all'?'total':mname(sel).toLowerCase();
+const rngTxt=(p,lo,hi)=>p<lo?'por debajo':p>hi?'por encima':'dentro';
+
+dash.draw('sleepsec',el=>{const b=get('body');if(!b)return;
+  const render=()=>{const ms=monthsOf(b);if(selSleep!=='all'&&ms.indexOf(selSleep)<0)selSleep='all';
+    const per=periodOf(b,selSleep),d=per.filter(r=>r.sleep_h!=null);
+    const seg=mkSeg(ms,selSleep,k=>{selSleep=k;render()});
+    if(!d.length){const p=document.createElement('p');p.className='lx-note';p.textContent='Sin noches con dato de sueño en este periodo.';el.replaceChildren(seg,p);return}
+    const n=d.length,aT=avg(d.map(r=>r.sleep_h)),aD=avg(d.map(r=>r.deep_h)),aR=avg(d.map(r=>r.rem_h)),aL=avg(d.map(r=>r.light_h));
+    const pD=aD/aT*100,pR=aR/aT*100,pL=aL/aT*100,aS=avg(d.map(r=>r.sleep_score)),aW=avg(d.map(r=>r.awake_min));
+    const k7=d.filter(r=>r.sleep_h>=7).length,k30=d.filter(r=>r.awake_min>30).length;
+    const sh=pick(d,r=>r.sleep_h,false),lg=pick(d,r=>r.sleep_h,true),bs=pick(d,r=>r.sleep_score,true);
+    const miss=per.filter(r=>r.sleep_h==null).length;
+    const tiles=mkTiles([
+      mkTile('Sueño medio',hmc(aT),'h:min',n+' noches con dato',aT>=7?'ok':'warn'),
+      mkTile('Profundo medio',nf(Math.round(aD*60)),'min',nf(pD,0)+' % del sueño'),
+      mkTile('REM medio',nf(Math.round(aR*60)),'min',nf(pR,0)+' % del sueño'),
+      mkTile('Ligero medio',nf(Math.round(aL*60)),'min',nf(pL,0)+' % del sueño'),
+      mkTile('Puntuación media',nf(aS,0),'/ 100','Puntuación de Garmin',aS>=80?'ok':'warn'),
+      mkTile('Noches de 7 h o más',nf(k7),'de '+n,nf(k7/n*100,0)+' % de las noches',k7/n>=.7?'ok':'warn'),
+      mkTile('Despierto de media',nf(aW,0),'min','Por noche; '+k30+' con más de 30 min'),
+      mkTile('Noche más corta',hmc(sh.sleep_h),'h:min',fd(sh.date)+' · puntuación '+sh.sleep_score)]);
+    const chartEl=document.createElement('div');chartEl.className='lx-chart';
+    const cm=[];
+    cm.push('Media del periodo ('+perLabel(selSleep)+'): '+hm(aT)+' de sueño por noche con una puntuación media de '+nf(aS,0)+'; '+k7+' de '+n+' noches llegaron a 7 h o más.');
+    cm.push('Fases: profundo '+mins(aD)+' ('+nf(pD,0)+' %), REM '+mins(aR)+' ('+nf(pR,0)+' %) y ligero '+mins(aL)+' ('+nf(pL,0)+' %). Como referencia orientativa en adultos, el profundo suele ocupar el 13–23 % y el REM el 20–25 %: aquí el profundo queda '+rngTxt(pD,13,23)+' de ese rango y el REM '+rngTxt(pR,20,25)+'. Las fases las estima el reloj, así que son aproximadas.');
+    if(selSleep==='all'&&ms.length>1){cm.push('Por meses: '+ms.map(m=>{const x=periodOf(b,m).filter(r=>r.sleep_h!=null);return x.length?mname(m)+' '+hm(avg(x.map(r=>r.sleep_h)))+' ('+x.length+' noches)':null}).filter(Boolean).join(' · ')+'.')}
+    else if(selSleep!=='all'){const ix=ms.indexOf(selSleep);if(ix>0){const pv=periodOf(b,ms[ix-1]).filter(r=>r.sleep_h!=null);if(pv.length){const df=Math.round((aT-avg(pv.map(r=>r.sleep_h)))*60);cm.push('Frente a '+mname(ms[ix-1]).toLowerCase()+': '+(df===0?'el mismo tiempo medio':nf(Math.abs(df))+' min '+(df>0?'más':'menos')+' por noche')+' de media.')}}}
+    cm.push('Noche más corta: '+fd(sh.date)+' ('+hm(sh.sleep_h)+', puntuación '+sh.sleep_score+'); más larga: '+fd(lg.date)+' ('+hm(lg.sleep_h)+', puntuación '+lg.sleep_score+'); mejor puntuación: '+bs.sleep_score+' el '+fd(bs.date)+'.');
+    cm.push('Despierto '+nf(aW,0)+' min de media por noche; '+k30+(k30===1?' noche':' noches')+' con más de 30 min despierto.');
+    if(miss>0)cm.push(miss+(miss===1?' día del periodo no tiene':' días del periodo no tienen')+' sueño registrado en Garmin y no entran en las medias.');
+    el.replaceChildren(seg,tiles,chartEl,mkList(cm));
+    const c=box(chartEl,300);
+    const m={t:18,r:10,b:40,l:34},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+    const x=d3.scaleBand().domain(d.map(r=>r.date)).range([0,iw]).padding(.2),y=d3.scaleLinear().domain([0,Math.max(10,Math.ceil(lg.sleep_h))]).range([ih,0]);
+    const step=Math.max(1,Math.ceil(d.length/Math.max(1,Math.floor(iw/44))));
+    g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw)).call(ax);
+    g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickValues(d.filter((r,i)=>i%step===0).map(r=>r.date)).tickFormat(dm)).call(ax);
+    const keys=[['deep_h',0],['rem_h',1],['light_h',2]];
+    d.forEach(r=>{let acc=0;keys.forEach(([k,i])=>{const v=r[k];g.append('rect').attr('x',x(r.date)).attr('width',x.bandwidth()).attr('y',y(acc+v)).attr('height',y(acc)-y(acc+v)).attr('fill',C(i));acc+=v});
+      if(x.bandwidth()>=20)g.append('text').attr('class','lx-lab').attr('text-anchor','middle').attr('x',x(r.date)+x.bandwidth()/2).attr('y',y(acc)-4).attr('font-size',10).text(r.sleep_score);});
+    g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(7)).attr('y2',y(7)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+    g.selectAll('.hit').data(d).join('rect').attr('x',r=>x(r.date)-2).attr('width',x.bandwidth()+4).attr('y',0).attr('height',ih).attr('fill','transparent')
+      .on('mousemove',(e,r)=>show(c,e,[fd(r.date),nf(r.sleep_h,1)+' h · puntuación '+r.sleep_score,'Profundo '+nf(r.deep_h*60)+' min · REM '+nf(r.rem_h*60)+' min · ligero '+nf(r.light_h*60)+' min','Despierto '+r.awake_min+' min · FC reposo '+r.rhr+' ppm'])).on('mouseleave',()=>hide(c));
+    legend(c,[['Profundo',C(0)],['REM',C(1)],['Ligero',C(2)],['7 h','var(--cds-chart-reference)','line']]);};
+  render();});
+
+dash.draw('hrvsec',el=>{const b=get('body'),base=kv('hrv_base'),sd=kv('hrv_sd');if(!b||!base||!sd)return;
+  const render=()=>{const ms=monthsOf(b);if(selHrv!=='all'&&ms.indexOf(selHrv)<0)selHrv='all';
+    const per=periodOf(b,selHrv),dn=per.filter(r=>r.hrv!=null);
+    const seg=mkSeg(ms,selHrv,k=>{selHrv=k;render()});
+    if(!dn.length){const p=document.createElement('p');p.className='lx-note';p.textContent='Sin noches con dato de HRV en este periodo.';el.replaceChildren(seg,p);return}
+    const n=dn.length,vals=dn.map(r=>r.hrv),mean=avg(vals),sdN=sdv(vals),lo=base.value-sd.value;
+    const mn=pick(dn,r=>r.hrv,false),mx=pick(dn,r=>r.hrv,true),below=dn.filter(r=>r.hrv<lo).length;
+    const last7=per.filter(r=>r.hrv7!=null).slice(-1)[0],dif=(mean-base.value)/base.value*100;
+    const cnt=t=>per.filter(r=>r.hrv_status===t).length,nB=cnt('BALANCED'),nU=cnt('UNBALANCED'),nL=cnt('LOW'),nN=per.length-nB-nU-nL;
+    let run=0,best=0,bs=null,rs=null,pre=null;
+    per.forEach(r=>{if(r.hrv_status==='LOW'){if(run===0)rs=r.date;run++;if(run>best){best=run;bs=rs;pre=r.date}}else run=0});
+    const h=Math.floor(n/2),a1=avg(vals.slice(0,h)),a2=avg(vals.slice(h)),miss=per.length-n;
+    const tiles=mkTiles([
+      mkTile('HRV media de las noches',nf(mean,0),'ms',n+' noches · base '+nf(base.value,0)+' ms',dif>=-5?'ok':'warn'),
+      mkTile('Media 7 días al cierre',last7?nf(last7.hrv7,0):'—','ms',last7?'Estado '+last7.hrv_status+' · '+fd(last7.date):'',last7&&last7.hrv_status==='LOW'?'warn':'ok'),
+      mkTile('Mejor noche',nf(mx.hrv,0),'ms',fd(mx.date)),
+      mkTile('Peor noche',nf(mn.hrv,0),'ms',fd(mn.date),mn.hrv<lo?'warn':undefined),
+      mkTile('Noches bajo la banda',nf(below),'de '+n,'Por debajo de '+nf(lo,0)+' ms',below/n>.25?'warn':'ok'),
+      mkTile('Días en LOW',nf(nL),'días',nL?'Racha más larga: '+best+(best===1?' día':' días'):'Sin días LOW',nL?'warn':'ok'),
+      mkTile('Variabilidad entre noches',sdN==null?'—':nf(sdN,1),'ms','Desviación típica de las noches')]);
+    const chartEl=document.createElement('div');chartEl.className='lx-chart';
+    const cm=[];
+    cm.push('HRV nocturna media ('+perLabel(selHrv)+'): '+nf(mean,1)+' ms en '+n+' noches, un '+nf(Math.abs(dif),1)+' % '+(dif<0?'por debajo':'por encima')+' de la base ('+nf(base.value,1)+' ms)'+(last7?'; media de 7 días al cierre: '+nf(last7.hrv7,0)+' ms.':'.')+(per.some(r=>r.date<'2026-10-20')?' La base sale de las noches del 1 al 19 de octubre, así que para esas fechas es una referencia propia.':''));
+    cm.push('Estado de Garmin: '+nB+' días BALANCED, '+nU+' UNBALANCED, '+nL+' LOW'+(nN>0?'; '+nN+' sin estado asignado.':'.')+(best>0?' La racha más larga en LOW fue de '+best+(best===1?' día':' días')+' ('+fd(bs)+' – '+fd(pre)+').':''));
+    cm.push('Rango de las noches: de '+mn.hrv+' ms ('+fd(mn.date)+') a '+mx.hrv+' ms ('+fd(mx.date)+'), con desviación típica de '+(sdN==null?'—':nf(sdN,1))+' ms; '+below+(below===1?' noche quedó':' noches quedaron')+' por debajo de la banda de la base (< '+nf(lo,0)+' ms).');
+    if(n>=6)cm.push('Evolución dentro del periodo: '+nf(a1,0)+' ms de media en la primera mitad y '+nf(a2,0)+' ms en la segunda ('+(a2-a1>=0?'+':'−')+nf(Math.abs(a2-a1),0)+' ms).');
+    if(selHrv==='all'&&ms.length>1)cm.push('Por meses: '+ms.map(m=>{const x=periodOf(b,m).filter(r=>r.hrv!=null);return x.length?mname(m)+' '+nf(avg(x.map(r=>r.hrv)),0)+' ms ('+x.length+' noches)':null}).filter(Boolean).join(' · ')+'.');
+    else if(selHrv!=='all'){const ix=ms.indexOf(selHrv);if(ix>0){const pv=periodOf(b,ms[ix-1]).filter(r=>r.hrv!=null);if(pv.length)cm.push('Frente a '+mname(ms[ix-1]).toLowerCase()+' ('+nf(avg(pv.map(r=>r.hrv)),0)+' ms de media): '+(mean-avg(pv.map(r=>r.hrv))>=0?'+':'−')+nf(Math.abs(mean-avg(pv.map(r=>r.hrv))),0)+' ms.')}}
+    if(miss>0)cm.push(miss+(miss===1?' noche no tiene':' noches no tienen')+' dato de HRV en Garmin y no entran en las medias.');
+    el.replaceChildren(seg,tiles,chartEl,mkList(cm));
+    const c=box(chartEl,300);
+    const m={t:12,r:26,b:46,l:34},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+    const x=d3.scaleUtc().domain([pd(per[0].date),pd(per[per.length-1].date)]).range([0,iw]),y=d3.scaleLinear().domain([50,110]).range([ih,0]);
+    g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw)).call(ax);
+    g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).ticks(Math.max(3,Math.floor(iw/90))).tickSize(0).tickFormat(d=>fd(d.toISOString().slice(0,10)))).call(ax);
+    g.append('rect').attr('x',0).attr('width',iw).attr('y',y(base.value+sd.value)).attr('height',y(base.value-sd.value)-y(base.value+sd.value)).attr('fill','var(--cds-chart-muted)').attr('opacity',.25);
+    const d7=per.filter(r=>r.hrv7!=null);
+    g.append('path').datum(dn).attr('fill','none').attr('stroke',C(1)).attr('stroke-width',1).attr('stroke-opacity',.7).attr('d',d3.line().x(r=>x(pd(r.date))).y(r=>y(r.hrv)));
+    g.append('path').datum(d7).attr('fill','none').attr('stroke',C(0)).attr('stroke-width',2).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('d',d3.line().x(r=>x(pd(r.date))).y(r=>y(r.hrv7)));
+    g.selectAll('.n').data(dn).join('circle').attr('cx',r=>x(pd(r.date))).attr('cy',r=>y(r.hrv)).attr('r',2.5).attr('fill',C(1));
+    g.selectAll('.low').data(per.filter(r=>r.hrv_status==='LOW')).join('circle').attr('cx',r=>x(pd(r.date))).attr('cy',ih-6).attr('r',3).attr('fill','var(--cds-chart-status-critical)');
+    const hw=iw/Math.max(1,per.length-1);
+    g.selectAll('.hit').data(per).join('rect').attr('x',r=>x(pd(r.date))-hw/2).attr('width',hw).attr('y',0).attr('height',ih).attr('fill','transparent')
+      .on('mousemove',(e,r)=>show(c,e,[fd(r.date),'Noche: '+(r.hrv==null?'sin dato':r.hrv+' ms'),'Media 7 d: '+(r.hrv7==null?'—':r.hrv7+' ms'),'Estado Garmin: '+r.hrv_status])).on('mouseleave',()=>hide(c));
+    legend(c,[['Noche',C(1),'dot'],['Media 7 días',C(0),'line'],['Base ± 1 desv.','var(--cds-chart-muted)'],['Día LOW','var(--cds-chart-status-critical)','dot']]);};
+  render();});
+
+dash.draw('weekchart',el=>{const w=get('weeks'),rn=get('runs'),lo=kv('vol_target_low'),hi=kv('vol_target_high'),a4=kv('avg4_km');if(!w||!rn||!lo||!hi||!a4)return;const c=box(el,300);
+  const m={t:20,r:10,b:40,l:34},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scaleBand().domain(w.map(r=>r.week)).range([0,iw]).padding(.3),y=d3.scaleLinear().domain([0,60]).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y).ticks(6).tickSize(-iw)).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickFormat(s=>fd(s))).call(ax);
+  g.append('rect').attr('x',0).attr('width',iw).attr('y',y(hi.value)).attr('height',y(lo.value)-y(hi.value)).attr('fill','var(--cds-chart-muted)').attr('opacity',.25);
+  g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(a4.value)).attr('y2',y(a4.value)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+  const ty=[['long','Tirada larga',0],['quality','Calidad',1],['easy','Rodaje',2],['recovery','Regenerativo',3]];
+  const wend=s=>{const e=pd(s);e.setUTCDate(e.getUTCDate()+6);return e.toISOString().slice(0,10)};
+  w.forEach(r=>{const op=r.status==='en curso'?.55:1;const runs=rn.filter(q=>q.date>=r.week&&q.date<=wend(r.week));let acc=0;
+    const parts=ty.map(([k,l,i])=>({k,l,i,km:runs.filter(q=>q.type===k).reduce((t,q)=>t+q.km,0)})).filter(p=>p.km>0);
+    parts.forEach(p=>{const y0=y(acc),y1=y(acc+p.km);acc+=p.km;
+      g.append('rect').attr('x',x(r.week)).attr('width',x.bandwidth()).attr('y',y1).attr('height',y0-y1).attr('fill',C(p.i)).attr('opacity',op).attr('stroke','var(--color-bg)').attr('stroke-width',1)
+        .on('mousemove',e=>show(c,e,['Semana del '+fd(r.week)+' · '+p.l,nf(p.km,1)+' km de '+nf(r.km,1)+' km en la semana','Semana: '+r.runs+' carreras · '+nf(r.min)+' min · TRIMP '+nf(r.trimp)+' · '+r.status])).on('mouseleave',()=>hide(c));
+      if(y0-y1>=14)g.append('text').attr('class','lx-lab').attr('text-anchor','middle').attr('x',x(r.week)+x.bandwidth()/2).attr('y',(y0+y1)/2+4).style('fill','#fff').attr('font-size',11).attr('pointer-events','none').text(nf(p.km,1));});
+    g.append('text').attr('class','lx-lab').attr('text-anchor','middle').attr('x',x(r.week)+x.bandwidth()/2).attr('y',y(r.km)-5).text(nf(r.km,1));});
+  legend(c,[['Tirada larga',C(0)],['Calidad',C(1)],['Rodaje',C(2)],['Regenerativo',C(3)],['Referencia del atleta','var(--cds-chart-muted)'],['Media 4 semanas','var(--cds-chart-reference)','line']]);});
+
+dash.draw('fatiguechart',el=>{const l=get('load');if(!l)return;const d=l.filter(r=>r.trimp7!=null),h=l.filter(r=>r.hrv!=null&&r.date>='2026-10-03');const c=box(el,260);
+  const m={t:12,r:40,b:42,l:40},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scaleUtc().domain([pd('2026-10-03'),pd('2026-12-16')]).range([0,iw]);
+  const y1=d3.scaleLinear().domain([0,Math.ceil(d3.max(d,r=>r.trimp7)/100)*100]).range([ih,0]),y2=d3.scaleLinear().domain([50,110]).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y1).ticks(5).tickSize(-iw)).call(ax);
+  g.append('g').attr('transform','translate('+iw+',0)').call(d3.axisRight(y2).ticks(5).tickSize(0)).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).ticks(Math.max(3,Math.floor(iw/70))).tickSize(0).tickFormat(t=>fd(t.toISOString().slice(0,10)))).call(ax);
+  const dd=d.filter(r=>r.date>='2026-10-03');
+  g.append('path').datum(dd).attr('fill','none').attr('stroke',C(0)).attr('stroke-width',2).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('d',d3.line().x(r=>x(pd(r.date))).y(r=>y1(r.trimp7)));
+  g.append('path').datum(h).attr('fill','none').attr('stroke',C(1)).attr('stroke-width',2).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('d',d3.line().x(r=>x(pd(r.date))).y(r=>y2(r.hrv)));
+  g.selectAll('.hit').data(dd).join('rect').attr('x',r=>x(pd(r.date))-iw/54).attr('width',iw/27).attr('y',0).attr('height',ih).attr('fill','transparent')
+    .on('mousemove',(e,r)=>show(c,e,[fd(r.date),'Carga 7 d: '+nf(r.trimp7)+' (TRIMP)','HRV noche: '+(r.hrv==null?'sin dato':r.hrv+' ms')])).on('mouseleave',()=>hide(c));
+  legend(c,[['Carga 7 días (eje izq.)',C(0),'line'],['HRV noche (eje dcho.)',C(1),'line']]);});
+
+dash.draw('pacechart',el=>{const r=get('runs'),k=kv('goal_pace_s');if(!r||!k)return;const d=r.filter(a=>a.pace_s!=null);const c=box(el,280);
+  const m={t:12,r:14,b:42,l:44},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scaleUtc().domain([pd('2026-09-28'),pd('2026-12-16')]).range([0,iw]),y=d3.scaleLinear().domain([460,330]).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y).tickValues([340,360,380,400,420,440,460]).tickSize(-iw).tickFormat(ps)).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).ticks(Math.max(3,Math.floor(iw/80))).tickSize(0).tickFormat(t=>fd(t.toISOString().slice(0,10)))).call(ax);
+  g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(k.value)).attr('y2',y(k.value)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+  const ci={long:0,quality:1,easy:2,recovery:3};
+  g.selectAll('.p').data(d).join('circle').attr('cx',a=>x(pd(a.date))).attr('cy',a=>y(a.pace_s)).attr('r',a=>Math.sqrt(a.km)*2.1).attr('fill',a=>C(ci[a.type]??4)).attr('fill-opacity',.8).attr('stroke','var(--color-bg)')
+    .on('mousemove',(e,a)=>show(c,e,[fd(a.date)+' · '+a.type_label,nf(a.km,1)+' km a '+a.pace+'/km','FC '+a.hr+' ppm (máx. '+a.maxhr+') · desnivel + '+a.elev+' m'])).on('mouseleave',()=>hide(c));
+  legend(c,[['Tirada larga',C(0),'dot'],['Calidad',C(1),'dot'],['Rodaje',C(2),'dot'],['Regenerativo',C(3),'dot'],['Objetivo de maratón','var(--cds-chart-reference)','line']]);});
+
+function lineChart(el,o){const b=get('body');if(!b)return;const c=box(el,o.h||260);
+  const m={t:14,r:10,b:40,l:38},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scaleUtc().domain([pd('2026-10-01'),pd('2026-12-16')]).range([0,iw]),y=d3.scaleLinear().domain(o.dom).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw)).call(ax);
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).ticks(Math.max(3,Math.floor(iw/90))).tickSize(0).tickFormat(d=>fd(d.toISOString().slice(0,10)))).call(ax);
+  (o.refs||[]).forEach(([v,l])=>{g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3')});
+  o.series.forEach(([f,col,dots])=>{const d=b.filter(r=>r[f]!=null);
+    if(!dots)g.append('path').datum(d).attr('fill','none').attr('stroke',col).attr('stroke-width',2).attr('stroke-linejoin','round').attr('stroke-linecap','round').attr('d',d3.line().x(r=>x(pd(r.date))).y(r=>y(r[f])));
+    g.selectAll('.p'+f).data(d).join('circle').attr('cx',r=>x(pd(r.date))).attr('cy',r=>y(r[f])).attr('r',dots?3.5:2.5).attr('fill',col);});
+  const all=b.filter(r=>o.series.some(([f])=>r[f]!=null));
+  g.selectAll('.hit').data(all).join('rect').attr('x',r=>x(pd(r.date))-iw/100).attr('width',iw/50).attr('y',0).attr('height',ih).attr('fill','transparent')
+    .on('mousemove',(e,r)=>show(c,e,[fd(r.date)].concat(o.tip(r)))).on('mouseleave',()=>hide(c));
+  legend(c,o.leg);}
+dash.draw('stresschart',el=>lineChart(el,{dom:[0,60],refs:[[25],[50]],series:[['stress',C(1)]],tip:r=>['Estrés medio '+r.stress+' / 100'],leg:[['Estrés medio',C(1),'line'],['25 y 50: límites de estrés bajo y medio','var(--cds-chart-reference)','line']]}));
+dash.draw('bbchart',el=>lineChart(el,{dom:[0,100],series:[['bb_high',C(0)],['bb_low',C(2),true]],tip:r=>['Pico '+r.bb_high+(r.bb_low!=null?' · mínimo '+r.bb_low:'')],leg:[['Pico del día',C(0),'line'],['Mínimo del día',C(2),'dot']]}));
+dash.draw('respchart',el=>lineChart(el,{dom:[8,20],series:[['resp_wake',C(1)],['resp_sleep',C(0)]],tip:r=>['Despierto '+(r.resp_wake==null?'—':r.resp_wake)+' rpm','Durmiendo '+(r.resp_sleep==null?'—':r.resp_sleep)+' rpm'],leg:[['Despierto',C(1),'line'],['Durmiendo',C(0),'line']]}));
+dash.draw('stepschart',el=>{const b=get('body'),gk=kv('step_goal');if(!b||!gk)return;const d=b.filter(r=>r.steps!=null);const c=box(el,260);
+  const m={t:14,r:10,b:40,l:44},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
+  const x=d3.scaleBand().domain(d.map(r=>r.date)).range([0,iw]).padding(.2),y=d3.scaleLinear().domain([0,Math.max(30000,gk.value)]).range([ih,0]);
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(v=>nf(v/1000)+'k')).call(ax);
+  const st=Math.max(1,Math.ceil(d.length/Math.max(1,Math.floor(iw/46))));
+  g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickValues(d.filter((_,i)=>i%st===0).map(r=>r.date)).tickFormat(s=>fd(s))).call(ax);
+  g.selectAll('.b').data(d).join('rect').attr('x',r=>x(r.date)).attr('width',x.bandwidth()).attr('y',r=>y(r.steps)).attr('height',r=>ih-y(r.steps)).attr('fill',r=>r.steps>=gk.value?C(0):C(2))
+    .on('mousemove',(e,r)=>show(c,e,[fd(r.date),nf(r.steps)+' pasos',r.steps>=gk.value?'Objetivo cumplido':'Objetivo: '+nf(gk.value)])).on('mouseleave',()=>hide(c));
+  g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(gk.value)).attr('y2',y(gk.value)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
+  legend(c,[['Objetivo cumplido',C(0)],['Por debajo',C(2)],['Objetivo de Garmin','var(--cds-chart-reference)','line']]);});
+
+let selWeek=null;
+dash.draw('macrosec',el=>{const m0=get('macro'),ph=get('phases'),wk=get('weeks')||[],rn=get('runs')||[];if(!m0||!ph)return;
+  const wrap=document.createElement('div');wrap.className='lx-sec';const chartEl=document.createElement('div');chartEl.className='lx-chart';const det=document.createElement('div');det.className='lx-det';
+  wrap.append(chartEl,det);el.replaceChildren(wrap);
+  const col=p=>{const i=ph.findIndex(q=>q.phase===p);return C(i<0?0:i)};
+  const detail=()=>{det.replaceChildren();const r=m0.find(q=>q.week===selWeek);
+    if(!r){const p=document.createElement('p');p.className='lx-hint';p.textContent='Pincha una barra para ver el detalle de esa semana: fase, volumen, tirada larga, enfoque y, si ya ha pasado, lo que se hizo.';det.append(p);return}
+    const h=document.createElement('h3');const e=pd(r.week);e.setUTCDate(e.getUTCDate()+6);h.textContent='Semana del '+fd(r.week)+' al '+fd(e.toISOString().slice(0,10))+' · '+r.phase;
+    const real=wk.find(q=>q.week===r.week);const runs=rn.filter(q=>q.date>=r.week&&q.date<=e.toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date));
+    const tl=[mkTile('Volumen previsto',nf(r.km_low)+'–'+nf(r.km_high),'km'),mkTile('Tirada larga',r.long_km>0?nf(r.long_km):'—',r.long_km>0?'km':'','Domingo'),mkTile('Intensidad',nf(r.intensity,1),'/ 10')];
+    if(real)tl.push(mkTile('Hecho',nf(real.km,1),'km',real.runs+' carreras · '+nf(real.min)+' min · TRIMP '+nf(real.trimp)+' · '+real.status));
+    const f=document.createElement('p');f.textContent='Enfoque: '+r.focus;det.append(h,mkTiles(tl),f);
+    if(runs.length)det.append(mkList(runs.map(q=>fd(q.date)+' · '+q.type_label+' · '+nf(q.km,1)+' km'+(q.type==='swim'||q.type==='strength'||q.pace_s==null?'':' · '+q.pace+'/km')+(q.hr?' · FC '+q.hr:''))));
+    else if(!real){const p=document.createElement('p');p.className='lx-hint';p.textContent='Semana futura: todavía no hay actividades.';det.append(p)}};
+  const draw=()=>{const c=box(chartEl,320);
+    const mg={t:12,r:36,b:46,l:34},iw=c.w-mg.l-mg.r,ih=c.h-mg.t-mg.b;const g=c.svg.append('g').attr('transform','translate('+mg.l+','+mg.t+')');
+    const x=d3.scaleBand().domain(m0.map(r=>r.week)).range([0,iw]).padding(.2),y=d3.scaleLinear().domain([0,70]).range([ih,0]),y2=d3.scaleLinear().domain([0,10]).range([ih,0]);
+    g.append('g').call(d3.axisLeft(y).ticks(7).tickSize(-iw)).call(ax);
+    g.append('g').attr('transform','translate('+iw+',0)').call(d3.axisRight(y2).ticks(5).tickSize(0)).call(ax);
+    const step=iw/m0.length<28?4:2;
+    g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).tickSize(0).tickValues(m0.filter((_,i)=>i%step===0).map(r=>r.week)).tickFormat(s=>fd(s))).call(ax);
+    const op=r=>selWeek==null||selWeek===r.week?1:.35;
+    g.selectAll('.lo').data(m0).join('rect').attr('x',r=>x(r.week)).attr('width',x.bandwidth()).attr('y',r=>y(r.km_low)).attr('height',r=>ih-y(r.km_low)).attr('fill',r=>col(r.phase)).attr('opacity',op);
+    g.selectAll('.hi').data(m0).join('rect').attr('x',r=>x(r.week)).attr('width',x.bandwidth()).attr('y',r=>y(r.km_high)).attr('height',r=>y(r.km_low)-y(r.km_high)).attr('fill',r=>col(r.phase)).attr('opacity',r=>.4*op(r));
+    g.selectAll('.sel').data(m0.filter(r=>r.week===selWeek)).join('rect').attr('x',r=>x(r.week)-2).attr('width',x.bandwidth()+4).attr('y',0).attr('height',ih).attr('fill','none').attr('stroke','var(--color-fg)').attr('stroke-width',1.5).attr('rx',3);
+    g.append('path').datum(m0).attr('fill','none').attr('stroke','var(--color-fg)').attr('stroke-width',2).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('d',d3.line().x(r=>x(r.week)+x.bandwidth()/2).y(r=>y2(r.intensity)));
+    g.selectAll('.lr').data(m0.filter(r=>r.long_km>0)).join('circle').attr('cx',r=>x(r.week)+x.bandwidth()/2).attr('cy',r=>y(r.long_km)).attr('r',4).attr('fill','var(--color-bg)').attr('stroke','var(--color-fg)').attr('stroke-width',2);
+    g.selectAll('.hit').data(m0).join('rect').attr('class','lx-sel').attr('x',r=>x(r.week)-x.step()*.1).attr('width',x.step()).attr('y',0).attr('height',ih).attr('fill','transparent')
+      .on('mousemove',(e,r)=>show(c,e,['Semana del '+fd(r.week),'Pincha para ver el detalle'])).on('mouseleave',()=>hide(c))
+      .on('click',(e,r)=>{selWeek=selWeek===r.week?null:r.week;hide(c);draw();detail()});
+    legend(c,[['Volumen (mín. y rango)',C(0)],['Tirada larga','var(--color-fg)','dot'],['Intensidad (1–10)','var(--color-fg)','line']]);};
+  draw();detail();});
+
+dash.draw('microcol',el=>{const wp=get('weekplan'),dd=get('daydetail');if(!wp||!dd)return;
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'});const t=el.closest('table');const thd=t.tHead;
+  const rows=[['Estado','status'],['Sesión','session'],['Duración','duration'],['Detalle','detail'],['Objetivo','objective'],['Calentamiento','warm'],['Parte principal','main'],['Vuelta a la calma','cool']];
+  const J=wp.map(r=>Object.assign({},dd.find(q=>q.id===r.id)||{},r));
+  const hr=document.createElement('tr');const c0=document.createElement('th');c0.textContent='';hr.append(c0);
+  J.forEach(r=>{const h=document.createElement('th');h.textContent=r.day+' '+fd(r.date);if(r.date===today)h.dataset.today='true';hr.append(h)});thd.replaceChildren(hr);
+  const tb=el;
+  const rowsOut=[];rows.forEach(([l,f])=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=l;tr.append(a);
+    J.forEach(r=>{const td=document.createElement('td');td.textContent=r[f]==null||r[f]===''?'—':String(r[f]);if(r.date===today)td.dataset.today='true';if(f==='status')td.dataset.status=r.status;tr.append(td)});rowsOut.push(tr)});
+  tb.replaceChildren(...rowsOut);});
+})();
+</script>
+</div>
+<script>
+// Al cambiar de pestaña o de ancho, se redibujan los gráficos con el tamaño real (como hace el runtime de claude.ai).
+document.querySelectorAll('.lx-tabs button').forEach((b) => b.addEventListener('click', () => requestAnimationFrame(() => dash.redraw())));
+let lxW = innerWidth;
+addEventListener('resize', () => { if (Math.abs(innerWidth - lxW) < 40) return; lxW = innerWidth; dash.redraw(); });
+dash.init();
 </script>
 </body>
 </html>

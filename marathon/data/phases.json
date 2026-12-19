@@ -1,0 +1,6 @@
+[
+{"id":"p1","phase":"Base y volumen","start":"2026-10-26","end":"2026-11-29","status":"actual","goal":"Consolidar 45–50 km semanales y una tirada larga de 23 km sin deterioro","success":"HRV fuera de LOW 5 días seguidos · 4 semanas por encima de 42 km · tirada de 23 km con final a 6:15 o mejor"},
+{"id":"p2","phase":"Umbral y resistencia","start":"2026-11-30","end":"2026-12-27","status":"próxima","goal":"Subir el tiempo de calidad a 40′ continuos o más a ritmo de umbral, sin deriva","success":"2 × 20′ o 3 × 15′ a 5:35–5:45 con FC ≤ 165 ppm · tirada de 26 km"},
+{"id":"p3","phase":"Específica de maratón","start":"2026-12-28","end":"2027-01-31","status":"próxima","goal":"Sostener el ritmo objetivo con fatiga acumulada: 10–12 km a 5:41 al final de tiradas de 28–32 km","success":"12 km a 5:41–5:45 al final de 32 km · deriva de FC menor del 5 %"},
+{"id":"p4","phase":"Taper","start":"2027-02-01","end":"2027-02-21","status":"próxima","goal":"Llegar fresco: −20 %, −40 % y semana de carrera","success":"HRV en rango base · sueño de 7 h o más · sin molestias"}
+]
