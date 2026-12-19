@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanzas personales · demo · Álvaro Rodríguez Gisbert</title>
+<meta name="description" content="Panel de finanzas personales con datos de demostración: 12 meses de gastos genéricos inventados.">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --font-anthropic-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --color-bg:#fbfaf7;--color-fg:#1d1c1a;--color-fg-muted:#6b6862;--color-panel:#ffffff;--color-border-line:#e6e2da;
+  --color-ok:#2f7d4f;--color-bad:#c0392b;--color-warn:#b06d00;
+  --cds-gap-xs:4px;--cds-gap-md:16px;--cds-gap-xl:32px;--cds-pad-md:14px;--cds-pad-lg:20px;--cds-radius:12px;
+  --cds-font-size-title:38px;--cds-font-size-heading:19px;--cds-font-size-body:15px;--cds-font-size-caption:13px;--cds-font-weight-medium:600;
+  --cds-surface-popover:#ffffff;--cds-border:#e6e2da;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12);
+  --cds-text-secondary:#6b6862;--cds-chart-grid:#ece8e0;--cds-chart-reference:#9a958c;
+  --cds-dur-slow:.3s;--cds-ease-out:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--color-bg:#161513;--color-fg:#ece9e3;--color-fg-muted:#a19d95;--color-panel:#1e1d1a;--color-border-line:#2e2c28;
+    --color-ok:#6cc08d;--color-bad:#ec7a6a;--color-warn:#e0a640;--cds-surface-popover:#262420;--cds-border:#3a3833;
+    --cds-text-secondary:#a19d95;--cds-chart-grid:#2e2c28;--cds-chart-reference:#77736b}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:15px/1.55 var(--font-anthropic-sans);-webkit-font-smoothing:antialiased}
+.top{border-bottom:1px solid var(--color-border-line);font-size:14px}
+.top .in{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top a{color:var(--color-fg-muted);text-decoration:none}.top a:hover{color:var(--color-fg)}
+.page{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
+.fp{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.fp-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.fp-lede{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0;max-width:60ch}
+.fp-lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fp-demo{display:inline-block;font-size:var(--cds-font-size-caption);color:var(--color-warn);border:1px solid var(--color-warn);border-radius:99px;padding:3px 10px;margin:var(--cds-gap-xs) 0 0}
+.fp-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.fp-k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fp-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:30px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fp-s{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.fp-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.fp-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md)}
+.fp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.fp-chart{position:relative;min-height:60px}
+.fp-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;opacity:0;z-index:2}
+.fp-wrap{overflow-x:auto}
+.fp table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.fp th{text-align:left;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.fp td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.fp .num{text-align:right}
+.fp .ok{color:var(--color-ok)} .fp .bad{color:var(--color-bad)} .fp .warn{color:var(--color-warn)}
+.fp-pill{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--color-border-line);color:var(--color-fg-muted)}
+.fp-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:8px}
+.fp-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.fp-chart text{fill:var(--cds-text-secondary);font-size:12px;font-family:var(--font-anthropic-sans)}
+.fp-chart text.lbl{fill:var(--color-fg)}
+.fp-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--cds-gap-md)}
+.fp-cat{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);min-width:0}
+.fp-cat-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.fp-cat-n{font-weight:var(--cds-font-weight-medium)}
+.fp-cat-t{font-family:var(--font-anthropic-serif);font-size:20px;font-variant-numeric:tabular-nums}
+.fp-cat-bar{height:4px;border-radius:2px;background:var(--cds-chart-grid);margin-bottom:8px;overflow:hidden}
+.fp-cat-bar span{display:block;height:100%}
+.fp-cat ul{list-style:none;margin:0;padding:0}
+.fp-cat li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--color-border-line);font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.fp-cat li .c{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fp-cat li .m{font-size:11px;color:var(--color-fg-muted);margin-left:6px}
+.fp-cat li .warn{color:var(--color-warn)}
+.fp-legend-top{margin:0 0 8px}
+.fp-flow-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-md)}
+.fp-flow-tot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 8px;font-variant-numeric:tabular-nums}
+.fp-flow-tot b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fp-flow-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md)}
+.fp-flow-col h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.fp-flow-col h3 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.fp-flow-col ul{list-style:none;margin:0;padding:0}
+.fp-flow-col li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--color-border-line);font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.fp-flow-col li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fp-flow-col li .p{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:6px}
+.fp-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:var(--cds-gap-md)}
+@media (max-width:640px){.fp-top{grid-template-columns:1fr}}
+.fp-tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-md)}
+@media (max-width:380px){.fp-tiles2{grid-template-columns:1fr}}
+.fp-pat .fp-chart{margin-top:8px}
+.fp-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border-line);margin:4px 0 var(--cds-gap-md)}
+.fp-tab{font:inherit;font-size:var(--cds-font-size-body);background:none;border:0;border-bottom:2px solid transparent;color:var(--color-fg-muted);padding:8px 12px;margin-bottom:-1px;cursor:pointer}
+.fp-tab[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fp-accs{display:flex;flex-direction:column}
+.fp-acc{border-top:1px solid var(--color-border-line)}
+.fp-acc:last-child{border-bottom:1px solid var(--color-border-line)}
+.fp-acc summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;cursor:pointer;list-style:none}
+.fp-acc summary::-webkit-details-marker{display:none}
+.fp-acc summary::before{content:'';width:7px;height:7px;border-right:1.5px solid var(--color-fg-muted);border-bottom:1.5px solid var(--color-fg-muted);transform:rotate(-45deg);margin-right:6px;flex:none}
+.fp-acc[open] summary::before{transform:rotate(45deg)}
+.fp-acc-t{flex:1;font-weight:var(--cds-font-weight-medium)}
+.fp-acc-v{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.fp-acc-d{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 4px 15px}
+.fp-acc-l{list-style:none;margin:0 0 10px 15px;padding:0}
+.fp-acc-l li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed var(--color-border-line);font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.fp-acc-l li .m{font-size:11px;color:var(--color-fg-muted);margin-left:6px}
+.fp-folder{border:0!important}
+.fp-folder summary{padding:0}
+.fp-folder[open] summary{margin-bottom:8px}
+.fp-folder .fp-h{margin:0}
+.fp-mtabs{display:flex;flex-direction:column;gap:2px;position:sticky;top:0;z-index:3;background:var(--color-bg);padding-top:4px}
+.fp-mtab-row{margin:0;overflow-x:auto;overflow-y:hidden}
+.fp-mtab{font:inherit;font-size:var(--cds-font-size-body);background:none;border:0;border-bottom:2px solid transparent;color:var(--color-fg-muted);padding:8px 12px;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.fp-mtab[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fp-global{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.fp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-md)}
+.fp-eye{font:inherit;font-size:var(--cds-font-size-caption);background:var(--color-panel);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;flex:none}
+.fp-eye[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
+.fp-eye .on{display:none}
+.fp-eye[aria-pressed=true] .on{display:inline}
+.fp-eye[aria-pressed=true] .off{display:none}
+.fp-oculto .fp-sens{filter:blur(8px);user-select:none;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.fp-sens{transition:filter var(--cds-dur-slow) var(--cds-ease-out)}}
+.fp details summary{cursor:pointer;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fp details p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:70ch}
+.fp-cat li.fp-grp{display:block;padding:0}
+.fp .fp-grp summary{display:flex;justify-content:space-between;gap:8px;padding:5px 0;list-style:none;color:var(--color-fg);font-size:var(--cds-font-size-body)}
+.fp-grp summary::-webkit-details-marker{display:none}
+.fp-grp summary .c::before{content:'';display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--color-fg-muted);border-bottom:1.5px solid var(--color-fg-muted);transform:rotate(-45deg);margin:0 7px 2px 0}
+.fp-grp details[open] summary .c::before{transform:rotate(45deg)}
+.fp-grp ul{margin:0 0 4px 13px}
+.fp-grp ul li{border-top:1px dashed var(--color-border-line);font-size:var(--cds-font-size-caption)}
+.fp-loading{color:var(--color-fg-muted)}
+</style>
+<script>
+// Motor mínimo que sustituye al runtime de claude.ai: carga los CSV, ejecuta los cálculos y repinta.
+window.dash = (() => {
+  const files = {ingresos: 'ingresos.csv', movimientos: 'movimientos.csv', aportaciones: 'aportaciones.csv', cartera: 'cartera.csv', historial: 'historial_efectivo.csv', saldos: 'saldos.csv', traspasos: 'traspasos.csv'};
+  const store = {}, calcs = {}, draws = {};
+  let state = 'loading';
+  const run = (name) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+  return {
+    colors: ['#2f6fdb', '#d9734a', '#2f9e6e', '#8a63d2', '#c9a227', '#d4507a', '#4aa3b5', '#8c8a84'],
+    calc(name, def) { calcs[name] = def; },
+    draw(name, fn) { if (fn) { draws[name] = fn; if (state !== 'loading') run(name); } else if (draws[name]) run(name); },
+    data(name) { return state === 'loading' ? {status: 'loading'} : name in store ? {status: 'ok', data: store[name]} : {status: 'error'}; },
+    async init() {
+      try {
+        await Promise.all(Object.entries(files).map(async ([k, f]) => { const r = await fetch(f); store[k] = d3.csvParse(await r.text()); }));
+        let pending = Object.keys(calcs);
+        while (pending.length) {
+          const n0 = pending.length;
+          pending = pending.filter((n) => { const c = calcs[n]; if (!c.inputs.every((i) => i in store)) return true; store[n] = c.fn(...c.inputs.map((i) => store[i])); return false; });
+          if (pending.length === n0) break;
+        }
+        state = 'ok';
+      } catch (e) { console.error(e); state = 'error'; }
+      Object.keys(draws).forEach(run);
+    }
+  };
+})();
+</script>
+</head>
+<body>
+<div class="top"><div class="in"><a href="../">← Álvaro Rodríguez Gisbert · AI projects</a><span style="color:var(--color-fg-muted)">Demo data · all figures are made up</span></div></div>
+<div class="page">
+<div class="fp">
+  <header id="resumen-mes">
+    <div class="fp-head">
+      <h1 class="fp-title">Finanzas personales</h1>
+      <button type="button" class="fp-eye" id="btn-ocultar" aria-pressed="false"><span class="off">Ocultar cifras</span><span class="on">Mostrar cifras</span></button>
+    </div>
+    <p class="fp-demo" id="aviso-demo">Demo data · importes inventados, no son cifras reales</p>
+    <p class="fp-lede">En la <span data-draw="mes_lbl">—</span> has ahorrado el <b data-draw="t_tasa">—</b> de lo cobrado. Gasto personal: <b data-draw="t_gp">—</b>; dinero por recuperar en total (bizums, adelantos y subvenciones): <b data-draw="t_biz">—</b>.</p>
+  </header>
+
+  <nav class="fp-mtabs" id="mes" aria-label="Mes de nómina">
+    <div class="fp-tabs fp-mtab-row" role="tablist" aria-label="Mes de nómina" data-draw="mes_tabs"></div>
+    <p class="fp-global">El mes elegido cambia el gasto, el ahorro, a dónde han ido los ingresos, el desglose por categoría y los movimientos. «Global» suma el año entero. Patrimonio, efectivo, cartera, evolución y dinero por recuperar son siempre a hoy.</p>
+  </nav>
+
+  <section class="fp-top" id="kpis">
+    <div class="fp-tiles2">
+      <div class="fp-card">
+        <div class="fp-k">Gasto personal · <span data-draw="mes_lbl">—</span></div>
+        <div class="fp-v" data-draw="k_gp">—</div>
+        <div class="fp-s">Solo lo tuyo: sin familiares, adelantos ni subvenciones</div>
+      </div>
+      <div class="fp-card">
+        <div class="fp-k">Efectivo · hoy</div>
+        <div class="fp-v fp-sens" data-draw="k_ef">—</div>
+        <div class="fp-s">Cuenta corriente <span class="fp-sens" data-draw="k_san">—</span> · Bróker <span class="fp-sens" data-draw="k_tr">—</span></div>
+      </div>
+      <div class="fp-card">
+        <div class="fp-k">Cartera de inversión · desde compra</div>
+        <div class="fp-v" data-draw="k_inv">—</div>
+        <div class="fp-s" data-draw="k_pl">—</div>
+      </div>
+      <div class="fp-card">
+        <div class="fp-k">Ahorro · <span data-draw="mes_lbl">—</span></div>
+        <div class="fp-v fp-sens" data-draw="k_ah">—</div>
+        <div class="fp-s">Ingresos <span class="fp-sens" data-draw="k_nom">—</span> − gasto personal</div>
+      </div>
+    </div>
+    <div class="fp-card fp-pat">
+      <div class="fp-k">Patrimonio total · hoy</div>
+      <div class="fp-v fp-sens" data-draw="k_pat">—</div>
+      <div class="fp-chart fp-sens" data-draw="c_pat" style="min-height:220px"></div>
+    </div>
+  </section>
+
+  <section class="fp-card" id="evolucion-efectivo">
+    <h2 class="fp-h">Evolución del efectivo</h2>
+    <p class="fp-sub">Cuenta corriente + bróker día a día; los días sin cambios repiten el último saldo. La línea de efectivo propio suma lo que has adelantado y aún no te han devuelto (gastos familiares, adelantos y subvenciones): es el dinero que sería tuyo si todo estuviera devuelto.</p>
+    <div class="fp-legend fp-legend-top"><span><i class="fp-sw-real"></i>Efectivo real</span><span><i class="fp-sw-prop"></i>Efectivo propio</span></div>
+    <div class="fp-chart fp-sens" data-draw="c_hist" style="min-height:240px"></div>
+  </section>
+
+  <section class="fp-card" id="destino-ingresos">
+    <div class="fp-flow-head">
+      <div>
+        <h2 class="fp-h">A dónde han ido los ingresos · <span data-draw="mes_lbl">—</span></h2>
+        <p class="fp-sub">Cada bloque se divide en a dónde ha ido el dinero, de más a menos. Los gastos familiares, adelantos y subvenciones no cuentan: se recuperan.</p>
+      </div>
+    </div>
+    <div class="fp-chart fp-sens" data-draw="c_flujo" style="min-height:220px"></div>
+  </section>
+
+  <section class="fp-two">
+    <div class="fp-card" id="gastos-familiares">
+      <h2 class="fp-h">Dinero por recuperar</h2>
+      <p class="fp-sub">Pendiente en total <b class="warn" data-draw="r_pend">—</b>. Despliega cada apartado para ver de qué es.</p>
+      <div class="fp-accs">
+        <details class="fp-acc">
+          <summary><span class="fp-acc-t">Familiares</span><b class="fp-acc-v" data-draw="r_fam">—</b></summary>
+          <p class="fp-acc-d">Gastos familiares con el bizum pendiente.</p>
+          <ul class="fp-acc-l" data-draw="rl_fam"></ul>
+        </details>
+        <details class="fp-acc">
+          <summary><span class="fp-acc-t">Adelantos</span><b class="fp-acc-v" data-draw="r_adel">—</b></summary>
+          <p class="fp-acc-d">Dinero adelantado a otras personas.</p>
+          <ul class="fp-acc-l" data-draw="rl_adel"></ul>
+        </details>
+        <details class="fp-acc">
+          <summary><span class="fp-acc-t">Subvenciones</span><b class="fp-acc-v" data-draw="r_subv">—</b></summary>
+          <p class="fp-acc-d">Gastos que te devuelve una subvención.</p>
+          <ul class="fp-acc-l" data-draw="rl_subv"></ul>
+        </details>
+        <details class="fp-acc">
+          <summary><span class="fp-acc-t">Recibido</span><b class="fp-acc-v ok" data-draw="r_rec">—</b></summary>
+          <p class="fp-acc-d">Lo que ya te han devuelto.</p>
+          <ul class="fp-acc-l" data-draw="rl_rec"></ul>
+        </details>
+      </div>
+    </div>
+    <div class="fp-card" id="traspasos">
+      <h2 class="fp-h">Por pasar al bróker</h2>
+      <p class="fp-sub">Reembolsos que han llegado a la cuenta corriente de gastos pagados desde el bróker. Pendiente de traspasar <b class="warn" data-draw="tr_pend">—</b>.</p>
+      <ul class="fp-acc-l" style="margin-left:0" data-draw="tr_list"></ul>
+    </div>
+  </section>
+
+  <section class="fp-card" id="desglose-categorias">
+    <h2 class="fp-h">Desglose por categoría · <span data-draw="mes_lbl">—</span></h2>
+    <div class="fp-tabs" role="tablist" aria-label="Tipo de desglose">
+      <button type="button" class="fp-tab" role="tab" aria-selected="true" aria-controls="tab-personal" id="tabbtn-personal">Solo mis gastos</button>
+      <button type="button" class="fp-tab" role="tab" aria-selected="false" aria-controls="tab-general" id="tabbtn-general">Todos los gastos</button>
+    </div>
+    <div class="fp-tabpanel" role="tabpanel" id="tab-personal" aria-labelledby="tabbtn-personal">
+      <p class="fp-sub">Solo tus gastos, sin familiares, adelantos ni subvenciones: lo que de verdad sale de tu dinero. Total <b data-draw="dp_tot">—</b>. Los gastos que se repiten salen sumados: pincha para ver cada fecha.</p>
+      <div class="fp-cats" data-draw="desglose_p"></div>
+    </div>
+    <div class="fp-tabpanel" role="tabpanel" id="tab-general" aria-labelledby="tabbtn-general" hidden>
+      <p class="fp-sub">Cada gasto dentro de su categoría: personales, familiares, adelantos y subvenciones. La barra marca el peso de la categoría sobre el gasto total.</p>
+      <div class="fp-cats" data-draw="desglose"></div>
+    </div>
+  </section>
+
+  <section class="fp-card" id="cartera">
+    <h2 class="fp-h">Cartera de inversión</h2>
+    <p class="fp-sub">Valor y rentabilidad de cada posición desde la compra (datos de demostración). «Mercado»: precio de cotización. «Estimado»: último valor conocido movido con lo que ha variado el fondo. El plan de ahorro invierte cada mes en los activos marcados.</p>
+    <div class="fp-chart" data-draw="c_cartera" style="min-height:220px"></div>
+    <div class="fp-wrap">
+      <table>
+        <thead><tr><th>Activo</th><th class="num">Valor</th><th class="num">Coste aprox.</th><th class="num">+/− €</th><th class="num">%</th><th>Plan</th><th>Precio</th></tr></thead>
+        <tbody data-draw="tb_cartera"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="fp-card" id="movimientos">
+    <details class="fp-acc fp-folder">
+      <summary><span class="fp-acc-t fp-h">Todos los movimientos</span><span class="fp-acc-v" data-draw="mov_n">—</span></summary>
+      <p class="fp-sub">Movimientos de la <span data-draw="mes_lbl">—</span>.</p>
+      <div class="fp-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Concepto</th><th>Ámbito</th><th>Categoría</th><th>Cuenta</th><th class="num">Importe</th><th>Estado</th></tr></thead>
+          <tbody data-draw="tb_mov"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <details id="notas">
+    <summary>Cómo se calculan las cifras</summary>
+    <p>Datos de demostración: gastos genéricos inventados (lo típico de cada categoría) con importes al azar. Los gastos que se repiten salen sumados en una sola línea; al desplegarla se ve la fecha de cada uno. Cada mes empieza con el cobro de la nómina. Ahorro del mes = nómina − gasto personal ya cobrado (lo invertido cuenta como ahorro). Los traspasos entre cuentas no son gasto ni ingreso. Los gastos familiares y lo adelantado a otras personas vuelven por bizum, igual que los gastos con subvención del 100 %, así que no restan ahorro; lo pendiente aparece aparte. El coste de cada inversión se deduce del valor y la rentabilidad, por eso es aproximado.</p>
+  </details>
+</div>
+</div>
+
+<script>
+window.fpN = (v) => Number(String(v ?? '').replace(',', '.')) || 0;
+window.fpEur = (v) => new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'}).format(v);
+window.fpPct = (v) => new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1, minimumFractionDigits: 1}).format(v) + ' %';
+window.fpSign = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v));
+
+dash.calc('cartera_calc', {
+  inputs: ['cartera'],
+  fn: (cartera) => cartera.map((r) => {
+    const valor = Number(r.valor), pct = Number(r.rentabilidad_pct);
+    const coste = Math.round(valor / (1 + pct / 100) * 100) / 100;
+    return {activo: r.activo, valor, coste, pl: Math.round((valor - coste) * 100) / 100, rentabilidad_pct: pct, plan_ahorro: r.plan_ahorro, precio: r.precio || 'Mercado', fecha_precio: r.fecha_precio || ''};
+  })
+});
+
+dash.calc('flujo_mes', {
+  inputs: ['ingresos', 'movimientos', 'aportaciones'],
+  fn: (ingresos, movimientos, aportaciones) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const out = [];
+    const inP = (r, p) => p === 'global' || r.periodo === p;
+    [...[...new Set(ingresos.map((r) => r.periodo))].sort(), 'global'].forEach((p) => {
+      const ing = ingresos.filter((r) => inP(r, p)).reduce((s, r) => s + Number(r.importe), 0);
+      const gastos = d3.rollups(movimientos.filter((r) => inP(r, p) && r.ambito === 'Personal' && r.estado !== 'Pendiente'), (v) => d3.sum(v, (r) => Number(r.importe)), (r) => r.categoria);
+      const inv = d3.rollups(aportaciones.filter((r) => inP(r, p)), (v) => d3.sum(v, (r) => Number(r.importe)), (r) => r.activo);
+      gastos.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => out.push({periodo: p, bloque: 'Gasto personal', concepto: k, importe: r2(v), ingresos: r2(ing)}));
+      inv.sort((a, b) => b[1] - a[1]).forEach(([k, v]) => out.push({periodo: p, bloque: 'Invertido', concepto: k, importe: r2(v), ingresos: r2(ing)}));
+      const ahorro = ing - d3.sum(gastos, (g) => g[1]) - d3.sum(inv, (g) => g[1]);
+      out.push({periodo: p, bloque: 'Ahorro en efectivo', concepto: 'Ahorro en efectivo', importe: r2(ahorro), ingresos: r2(ing)});
+    });
+    return out;
+  }
+});
+
+dash.calc('recuperar', {
+  inputs: ['movimientos'],
+  fn: (movimientos) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const g = {Familiar: 'fam', Adelanto: 'adel', 'Subvención': 'subv'};
+    const out = [];
+    movimientos.filter((r) => g[r.ambito]).forEach((r) => {
+      const imp = Number(r.importe), rec = Math.min(imp, Number(r.bizum_recibido) || 0);
+      if (imp - rec > 0.004) out.push({grupo: g[r.ambito], concepto: r.concepto, importe: r2(imp - rec), cuenta: r.cuenta, tipo: r.ambito});
+      if (rec > 0.004) out.push({grupo: 'rec', concepto: r.concepto, importe: r2(rec), cuenta: r.cuenta, tipo: r.ambito});
+    });
+    return out.sort((a, b) => b.importe - a.importe);
+  }
+});
+
+dash.calc('recuperar_tot', {
+  inputs: ['recuperar'],
+  fn: (recuperar) => {
+    const s = (k) => Math.round(recuperar.filter((r) => r.grupo === k).reduce((a, r) => a + r.importe, 0) * 100) / 100;
+    const o = {fam: s('fam'), adel: s('adel'), subv: s('subv'), rec: s('rec')};
+    o.pendiente = Math.round((o.fam + o.adel + o.subv) * 100) / 100;
+    return [o];
+  }
+});
+
+dash.calc('resumen', {
+  inputs: ['saldos', 'cartera', 'ingresos', 'movimientos', 'aportaciones'],
+  fn: (saldos, cartera, ingresos, movimientos, aportaciones) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+    const efectivo = sum(saldos.filter((r) => r.tipo === 'Efectivo'), (r) => Number(r.importe));
+    const invSaldo = saldos.filter((r) => r.tipo === 'Inversiones');
+    const invertido = invSaldo.length ? sum(invSaldo, (r) => Number(r.importe)) : sum(cartera, (r) => Number(r.valor));
+    const coste = sum(cartera, (r) => Number(r.valor) / (1 + Number(r.rentabilidad_pct) / 100));
+    const nomina = sum(ingresos, (r) => Number(r.importe));
+    const pers = movimientos.filter((r) => r.ambito === 'Personal');
+    const fam = movimientos.filter((r) => r.ambito === 'Familiar');
+    const adel = movimientos.filter((r) => r.ambito === 'Adelanto' || r.ambito === 'Subvención');
+    const gasto_personal = sum(pers.filter((r) => r.estado !== 'Pendiente'), (r) => Number(r.importe));
+    const gasto_familiar = sum(fam, (r) => Number(r.importe));
+    const bizum_recibido = sum(fam, (r) => Number(r.bizum_recibido));
+    const adelanto = sum(adel, (r) => Number(r.importe));
+    const adelanto_recibido = sum(adel, (r) => Number(r.bizum_recibido));
+    return [{
+      efectivo: r2(efectivo), invertido: r2(invertido), patrimonio: r2(efectivo + invertido),
+      coste: r2(coste), pl: r2(invertido - coste), pl_pct: r2((invertido / coste - 1) * 100),
+      nomina: r2(nomina), gasto_personal: r2(gasto_personal),
+      por_recuperar: r2(gasto_familiar + adelanto - bizum_recibido - adelanto_recibido)
+    }];
+  }
+});
+
+dash.calc('efectivo_hist', {
+  inputs: ['historial'],
+  fn: (historial) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const recs = historial.map((r) => {
+      const real = r2(Number(r.cuenta_corriente) + Number(r.broker));
+      return {fecha: r.fecha, efectivo: real, efectivo_propio: r2(real + Number(r.por_recuperar)), por_recuperar: Number(r.por_recuperar), nota: r.nota};
+    }).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    if (!recs.length) return [];
+    const fin = recs[recs.length - 1].fecha;
+    const byDay = new Map(recs.map((r) => [r.fecha, r]));
+    const out = [];
+    let last = null;
+    for (let t = new Date(recs[0].fecha + 'T00:00:00Z'); ; t = new Date(t.getTime() + 86400000)) {
+      const f = t.toISOString().slice(0, 10);
+      if (f > fin) break;
+      if (byDay.has(f)) last = byDay.get(f);
+      out.push(byDay.has(f) ? last : {...last, fecha: f, nota: 'Sin cambios'});
+    }
+    return out;
+  }
+});
+
+dash.calc('desglose_personal', {
+  inputs: ['movimientos'],
+  fn: (movimientos) => {
+    const m = new Map();
+    movimientos.filter((r) => r.ambito === 'Personal').forEach((r) => {
+      [r.periodo, 'global'].forEach((p) => {
+        const k = p + '|' + r.categoria;
+        const o = m.get(k) || {periodo: p, categoria: r.categoria, total: 0, gastos: 0};
+        o.total += Number(r.importe); o.gastos += 1;
+        m.set(k, o);
+      });
+    });
+    return [...m.values()].map((o) => ({...o, total: Math.round(o.total * 100) / 100})).sort((a, b) => b.total - a.total);
+  }
+});
+
+dash.calc('desglose_cat', {
+  inputs: ['movimientos'],
+  fn: (movimientos) => {
+    const m = new Map();
+    movimientos.forEach((r) => {
+      const v = Number(r.importe);
+      [r.periodo, 'global'].forEach((p) => {
+        const k = p + '|' + r.categoria;
+        const o = m.get(k) || {periodo: p, categoria: r.categoria, total: 0, gastos: 0};
+        o.total += v; o.gastos += 1;
+        m.set(k, o);
+      });
+    });
+    return [...m.values()].map((o) => ({...o, total: Math.round(o.total * 100) / 100})).sort((a, b) => b.total - a.total);
+  }
+});
+
+dash.calc('resumen_mes', {
+  inputs: ['ingresos', 'movimientos', 'aportaciones'],
+  fn: (ingresos, movimientos, aportaciones) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+    const inP = (r, p) => p === 'global' || r.periodo === p;
+    return [...[...new Set(ingresos.map((r) => r.periodo))].sort(), 'global'].map((p) => {
+      const ing = sum(ingresos.filter((r) => inP(r, p)), (r) => Number(r.importe));
+      const pers = movimientos.filter((r) => inP(r, p) && r.ambito === 'Personal');
+      const gp = sum(pers.filter((r) => r.estado !== 'Pendiente'), (r) => Number(r.importe));
+      const gpt = sum(pers, (r) => Number(r.importe));
+      const inv = sum(aportaciones.filter((r) => inP(r, p)), (r) => Number(r.importe));
+      const ahorro = ing - gp;
+      return {periodo: p, ingresos: r2(ing), gasto_personal: r2(gp), gasto_personal_total: r2(gpt), invertido: r2(inv), ahorro: r2(ahorro), tasa_ahorro: ing ? r2(ahorro / ing * 100) : 0};
+    });
+  }
+});
+</script>
+
+<script>
+const fpMeses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+window.fpIn = (r, per) => per === 'global' || r.periodo === per;
+window.fpPeriodoTxt = (p) => { if (p === 'global') return 'suma de todas las nóminas'; const [y, m] = String(p).split('-'); return 'nómina de ' + (fpMeses[Number(m) - 1] || m) + ' ' + y; };
+const fpMesCorto = (p) => { if (p === 'global') return 'Global'; const [y, m] = String(p).split('-'); const n = fpMeses[Number(m) - 1] || m; return n.charAt(0).toUpperCase() + n.slice(1, 3) + ' ' + y.slice(2); };
+window.fpPeriodo = null;
+const fpPeriodos = () => { const d = dash.data('ingresos'); return d.status === 'ok' ? [...new Set(d.data.map((r) => r.periodo))].sort() : []; };
+window.fpSel = () => { const ps = fpPeriodos(); return ps.includes(window.fpPeriodo) || (window.fpPeriodo === 'global' && ps.length) ? window.fpPeriodo : ps[ps.length - 1] || null; };
+const fpMensuales = ['mes_tabs', 'mes_lbl', 't_tasa', 't_gp', 'k_gp', 'k_ah', 'k_nom', 'c_flujo', 'desglose', 'desglose_p', 'dp_tot', 'tb_mov', 'mov_n'];
+dash.draw('mes_tabs', (el) => {
+  const ps = fpPeriodos(), sel = fpSel();
+  el.replaceChildren(...(ps.length ? [...ps, 'global'] : []).map((p) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fp-mtab'; b.setAttribute('role', 'tab');
+    b.textContent = fpMesCorto(p); b.setAttribute('aria-selected', p === sel ? 'true' : 'false');
+    b.onclick = () => { window.fpPeriodo = p; fpMensuales.forEach((n) => dash.draw(n)); };
+    return b;
+  }));
+});
+dash.draw('mes_lbl', (el) => { const p = fpSel(); el.textContent = p ? fpPeriodoTxt(p) : '—'; });
+const fpMesRow = () => { const d = dash.data('resumen_mes'); const p = fpSel(); return d.status === 'ok' && d.data ? d.data.find((r) => r.periodo === p) : null; };
+const fpMesText = (name, get) => dash.draw(name, (el) => { const r = fpMesRow(); el.textContent = r ? get(r) : '—'; });
+fpMesText('t_tasa', (r) => fpPct(r.tasa_ahorro));
+fpMesText('t_gp', (r) => fpEur(r.gasto_personal));
+fpMesText('k_gp', (r) => fpEur(r.gasto_personal));
+fpMesText('k_ah', (r) => fpEur(r.ahorro));
+fpMesText('k_nom', (r) => fpEur(r.ingresos));
+fpMesText('dp_tot', (r) => fpEur(r.gasto_personal_total));
+</script>
+
+<script>
+const fpRes = () => { const d = dash.data('resumen'); return d.status === 'ok' && d.data && d.data[0] ? d.data[0] : null; };
+const fpText = (name, get) => dash.draw(name, (el) => { const r = fpRes(); el.textContent = r ? get(r) : '—'; });
+
+fpText('t_biz', (r) => fpEur(r.por_recuperar));
+fpText('k_pat', (r) => fpEur(r.patrimonio));
+fpText('k_ef', (r) => fpEur(r.efectivo));
+fpText('k_inv', (r) => fpEur(r.invertido));
+dash.draw('k_pl', (el) => {
+  const r = fpRes();
+  if (!r) { el.textContent = '—'; el.className = 'fp-s'; return; }
+  el.textContent = fpSign(r.pl, fpEur) + ' (' + fpSign(r.pl_pct, fpPct) + ') sobre ' + fpEur(r.coste) + ' aportados';
+  el.className = 'fp-s ' + (r.pl >= 0 ? 'ok' : 'bad');
+});
+const fpSaldo = (name, cuenta) => dash.draw(name, (el) => {
+  const d = dash.data('saldos');
+  const row = d.status === 'ok' ? d.data.find((r) => r.cuenta === cuenta && r.tipo === 'Efectivo') : null;
+  el.textContent = row ? fpEur(Number(row.importe)) : '—';
+});
+fpSaldo('k_san', 'Cuenta corriente');
+fpSaldo('k_tr', 'Bróker');
+
+function fpTip(el) {
+  const tip = document.createElement('div'); tip.className = 'fp-tip'; el.appendChild(tip);
+  return {
+    show(ev, html) { tip.textContent = html; tip.style.opacity = 1; const b = el.getBoundingClientRect(); let x = ev.clientX - b.left + 12; const w = tip.offsetWidth; if (x + w > b.width) x = ev.clientX - b.left - w - 12; tip.style.left = Math.max(0, x) + 'px'; tip.style.top = (ev.clientY - b.top - 30) + 'px'; },
+    hide() { tip.style.opacity = 0; }
+  };
+}
+function fpFail(el, d) { el.textContent = d && d.status === 'error' ? 'No se pudo cargar' : 'Cargando…'; }
+
+dash.draw('c_cartera', (el) => {
+  const d = dash.data('cartera_calc');
+  if (d.status !== 'ok' || !d.data) return fpFail(el, d);
+  el.replaceChildren();
+  const rows = [...d.data].sort((a, b) => b.valor - a.valor), W = el.clientWidth || 600, bh = 24, gap = 10, H = rows.length * (bh + gap);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Valor por activo: ' + rows.map((r) => `${r.activo} ${fpEur(r.valor)} (${fpSign(r.rentabilidad_pct, fpPct)})`).join(', '));
+  const probe = svg.append('g');
+  const lw = d3.max(rows, (r) => probe.append('text').text(r.activo).node().getComputedTextLength()) + 10;
+  const vw = d3.max(rows, (r) => probe.append('text').text(`${fpEur(r.valor)}  ${fpSign(r.rentabilidad_pct, fpPct)}`).node().getComputedTextLength()) + 10;
+  probe.remove();
+  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.valor)], [0, Math.max(40, W - lw - vw)]);
+  const tip = fpTip(el);
+  rows.forEach((r, i) => {
+    const y = i * (bh + gap), g = svg.append('g');
+    g.append('text').attr('x', 0).attr('y', y + bh / 2 + 4).text(r.activo);
+    g.append('rect').attr('x', lw).attr('y', y).attr('width', x(r.valor)).attr('height', bh).attr('rx', 3).style('fill', dash.colors[0]);
+    const t = g.append('text').attr('class', 'lbl').attr('x', lw + x(r.valor) + 6).attr('y', y + bh / 2 + 4);
+    t.append('tspan').text(fpEur(r.valor) + '  ');
+    t.append('tspan').style('fill', r.rentabilidad_pct >= 0 ? 'var(--color-ok)' : 'var(--color-bad)').text(fpSign(r.rentabilidad_pct, fpPct));
+    g.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', bh).style('fill', 'transparent')
+      .on('pointermove', (ev) => tip.show(ev, `${r.activo}: ${fpEur(r.valor)} · ${fpSign(r.pl, fpEur)}`)).on('pointerleave', () => tip.hide());
+  });
+});
+
+function fpTd(tr, txt, cls) {
+  const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls;
+  tr.append(td); return td;
+}
+
+dash.draw('tb_cartera', (tb) => {
+  const d = dash.data('cartera_calc');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  [...d.data].sort((a, b) => b.valor - a.valor).forEach((r) => {
+    const tr = document.createElement('tr');
+    fpTd(tr, r.activo);
+    fpTd(tr, fpEur(r.valor), 'num');
+    fpTd(tr, fpEur(r.coste), 'num');
+    fpTd(tr, fpSign(r.pl, fpEur), 'num ' + (r.pl >= 0 ? 'ok' : 'bad'));
+    fpTd(tr, fpSign(r.rentabilidad_pct, fpPct), 'num ' + (r.rentabilidad_pct >= 0 ? 'ok' : 'bad'));
+    fpTd(tr, r.plan_ahorro === 'Sí' ? 'Sí' : '—');
+    fpTd(tr, r.precio, r.precio === 'Estimado' ? 'warn' : '');
+    tb.append(tr);
+  });
+});
+
+function fpFecha(f) { const [y, m, d] = String(f || '').split('-'); return d ? d + '/' + m + '/' + y.slice(2) : ''; }
+
+dash.draw('tb_mov', (tb) => {
+  const d = dash.data('movimientos');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  const per = fpSel();
+  d.data.forEach((r) => {
+    if (!fpIn(r, per)) return;
+    const tr = document.createElement('tr');
+    fpTd(tr, fpFecha(r.fecha));
+    fpTd(tr, r.concepto);
+    const amb = fpTd(tr, ''); const p = document.createElement('span'); p.className = 'fp-pill'; p.textContent = r.ambito; amb.append(p);
+    fpTd(tr, r.categoria);
+    fpTd(tr, r.cuenta);
+    fpTd(tr, fpEur(Number(r.importe)), 'num');
+    fpTd(tr, r.estado, r.estado === 'Pendiente' ? 'warn' : '');
+    tb.append(tr);
+  });
+});
+
+function fpLinea(r, soloPersonal, conFecha) {
+  const li = document.createElement('li');
+  const left = document.createElement('span'); left.className = 'c';
+  const cn = document.createElement('span'); cn.textContent = conFecha ? fpFecha(r.fecha) : r.concepto;
+  const meta = document.createElement('span'); meta.className = 'm';
+  meta.textContent = [conFecha ? '' : fpFecha(r.fecha), soloPersonal || conFecha ? '' : r.ambito, r.estado === 'Pendiente' ? 'pendiente' : '', r.ambito !== 'Personal' ? ((r.ambito === 'Subvención' ? 'subvención ' : 'bizum ') + (fpN(r.bizum_recibido) >= fpN(r.importe) ? 'recibido' : 'pendiente')) : ''].filter(Boolean).join(' · ');
+  left.append(cn, meta);
+  const v = document.createElement('span'); v.textContent = fpEur(fpN(r.importe));
+  if (r.estado === 'Pendiente') v.className = 'warn';
+  li.append(left, v);
+  return li;
+}
+function fpDesglose(name, calcId, soloPersonal) { dash.draw(name, (el) => {
+  const d = dash.data('movimientos'), c = dash.data(calcId);
+  el.replaceChildren();
+  if (d.status !== 'ok' || c.status !== 'ok' || !c.data) { el.textContent = d.status === 'error' ? 'No se pudo cargar' : 'Cargando…'; return; }
+  const per = fpSel();
+  const cats = c.data.filter((r) => r.periodo === per);
+  if (!cats.length) { el.textContent = 'Aún no hay gastos en este mes.'; return; }
+  const total = d3.sum(cats, (r) => r.total);
+  cats.forEach((cat, ci) => {
+    const box = document.createElement('div'); box.className = 'fp-cat';
+    const hd = document.createElement('div'); hd.className = 'fp-cat-h';
+    const n = document.createElement('span'); n.className = 'fp-cat-n'; n.textContent = cat.categoria;
+    const t = document.createElement('span'); t.className = 'fp-cat-t'; t.textContent = fpEur(cat.total);
+    hd.append(n, t);
+    const bar = document.createElement('div'); bar.className = 'fp-cat-bar';
+    const fill = document.createElement('span'); fill.style.width = (cat.total / total * 100) + '%'; fill.style.background = dash.colors[ci % dash.colors.length];
+    bar.title = fpPct(cat.total / total * 100) + (soloPersonal ? ' de tu gasto personal' : ' del gasto total'); bar.append(fill);
+    const ul = document.createElement('ul');
+    const grupos = new Map();
+    d.data.forEach((r) => {
+      if (!fpIn(r, per) || r.categoria !== cat.categoria || (soloPersonal && r.ambito !== 'Personal')) return;
+      const k = r.concepto + '|' + (soloPersonal ? '' : r.ambito);
+      if (!grupos.has(k)) grupos.set(k, []);
+      grupos.get(k).push(r);
+    });
+    [...grupos.values()].map((g) => ({g, tot: g.reduce((s, r) => s + fpN(r.importe), 0)})).sort((a, b) => b.tot - a.tot).forEach(({g, tot}) => {
+      if (g.length === 1) { ul.append(fpLinea(g[0], soloPersonal, false)); return; }
+      const r0 = g[0];
+      const li = document.createElement('li'); li.className = 'fp-grp';
+      const det = document.createElement('details');
+      const sm = document.createElement('summary');
+      const left = document.createElement('span'); left.className = 'c';
+      const m = document.createElement('span'); m.className = 'm'; m.textContent = [g.length + ' veces', soloPersonal ? '' : r0.ambito].filter(Boolean).join(' · ');
+      left.append(r0.concepto, m);
+      const v = document.createElement('span'); v.textContent = fpEur(tot);
+      sm.append(left, v);
+      const sub = document.createElement('ul');
+      g.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).forEach((r) => sub.append(fpLinea(r, soloPersonal, true)));
+      det.append(sm, sub); li.append(det); ul.append(li);
+    });
+    box.append(hd, bar, ul); el.append(box);
+  });
+}); }
+fpDesglose('desglose', 'desglose_cat', false);
+fpDesglose('desglose_p', 'desglose_personal', true);
+document.querySelectorAll('.fp-sw-real').forEach((e) => { e.style.background = dash.colors[0]; });
+document.querySelectorAll('.fp-sw-prop').forEach((e) => { e.style.background = dash.colors[2]; });
+dash.draw('c_hist', (el) => {
+  const d = dash.data('efectivo_hist');
+  if (d.status !== 'ok' || !d.data || !d.data.length) return fpFail(el, d);
+  el.replaceChildren();
+  const rows = d.data.map((r) => ({...r, t: new Date(r.fecha + 'T00:00:00Z')}));
+  const series = [{k: 'efectivo', n: 'Efectivo real', c: dash.colors[0]}, {k: 'efectivo_propio', n: 'Efectivo propio', c: dash.colors[2]}];
+  const W = el.clientWidth || 600, H = 240, fd = d3.utcFormat('%d/%m/%y');
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Evolución del efectivo de ' + fd(rows[0].t) + ' a ' + fd(rows[rows.length - 1].t));
+  const y = d3.scaleLinear([0, d3.max(rows, (r) => r.efectivo_propio)], [H - 24, 10]).nice();
+  const probe = svg.append('g');
+  const ml = d3.max(y.ticks(5), (v) => probe.append('text').text(fpEur(v)).node().getComputedTextLength()) + 10;
+  const mr = d3.max(rows.slice(-1).flatMap((r) => series.map((s) => probe.append('text').text(fpEur(r[s.k])).node().getComputedTextLength()))) + 14;
+  probe.remove();
+  const x = d3.scaleUtc(d3.extent(rows, (r) => r.t), [ml, Math.max(ml + 60, W - mr)]);
+  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', ml - 8).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => fpEur(v));
+  const fm = (t) => ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][t.getUTCMonth()] + ' ' + String(t.getUTCFullYear()).slice(2);
+  const nt = Math.max(2, Math.floor((W - ml - mr) / 64));
+  svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text(fm);
+  series.forEach((s) => {
+    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r[s.k]))).style('fill', 'none').style('stroke', s.c).style('stroke-width', 2);
+  });
+  const last = rows[rows.length - 1];
+  const ly = series.map((s) => ({s, y: y(last[s.k])}));
+  if (Math.abs(ly[0].y - ly[1].y) < 16) { const m = (ly[0].y + ly[1].y) / 2, up = ly[0].y < ly[1].y ? 0 : 1; ly[up].y = m - 8; ly[1 - up].y = m + 8; }
+  ly.forEach((o) => svg.append('text').attr('class', 'lbl').attr('x', x(last.t) + 8).attr('y', o.y + 4).style('fill', o.s.c).text(fpEur(last[o.s.k])));
+  const tip = fpTip(el);
+  const guide = svg.append('line').attr('y1', 10).attr('y2', H - 24).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', Math.max(0, W - mr - ml)).attr('height', H).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const r = rows.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a);
+      guide.attr('x1', x(r.t)).attr('x2', x(r.t)).style('opacity', 1);
+      tip.show(ev, `${fd(r.t)} · real ${fpEur(r.efectivo)} · propio ${fpEur(r.efectivo_propio)} · ${r.nota}`);
+    })
+    .on('pointerleave', () => { guide.style('opacity', 0); tip.hide(); });
+});
+dash.draw('c_flujo', (el) => {
+  const d = dash.data('flujo_mes');
+  if (d.status !== 'ok' || !d.data) return fpFail(el, d);
+  el.replaceChildren();
+  const per = fpSel();
+  const rows = d.data.filter((r) => r.periodo === per);
+  if (!rows.length) { el.textContent = 'Sin datos para este mes'; return; }
+  const ing = rows[0].ingresos;
+  const blocks = [
+    {k: 'Gasto personal', c: dash.colors[1]},
+    {k: 'Invertido', c: dash.colors[0]},
+    {k: 'Ahorro en efectivo', c: dash.colors[2]}
+  ].map((b) => ({...b, items: rows.filter((r) => r.bloque === b.k && r.importe > 0)})).map((b) => ({...b, total: d3.sum(b.items, (r) => r.importe)}));
+  const tot = document.createElement('p'); tot.className = 'fp-flow-tot';
+  const tb = document.createElement('b'); tb.textContent = fpEur(ing);
+  tot.append(per === 'global' ? 'Ingresos del año: ' : 'Ingresos del mes: ', tb);
+  el.append(tot);
+  const W = el.clientWidth || 600, H = 64, top = 22;
+  const x = d3.scaleLinear([0, Math.max(ing, d3.sum(blocks, (b) => b.total))], [0, W]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H + top}`).attr('role', 'img')
+    .attr('aria-label', fpPeriodoTxt(per) + ': ' + blocks.map((b) => `${b.k} ${fpEur(b.total)}`).join('; '));
+  const tip = fpTip(el);
+  let acc = 0;
+  blocks.forEach((b) => {
+    const bx = x(acc), bw = x(b.total);
+    if (bw > 0) {
+      const pct = b.total / ing * 100;
+      const lab = svg.append('text').attr('x', bx + 2).attr('y', 14).style('font-size', '12px').text(`${b.k} · ${fpPct(pct)}`);
+      if (lab.node().getComputedTextLength() > bw - 4) lab.text(fpPct(pct));
+      if (lab.node().getComputedTextLength() > bw - 4) lab.remove();
+    }
+    b.items.forEach((r, i) => {
+      const sx = x(acc), sw = x(r.importe);
+      const g = svg.append('g');
+      g.append('rect').attr('x', sx).attr('y', top).attr('width', Math.max(0, sw - 1.5)).attr('height', H).attr('rx', 3)
+        .style('fill', b.c).style('opacity', Math.max(0.45, 1 - i * 0.12))
+        .on('pointermove', (ev) => tip.show(ev, `${b.k} · ${r.concepto}: ${fpEur(r.importe)} (${fpPct(r.importe / ing * 100)})`)).on('pointerleave', () => tip.hide());
+      if (sw > 58) {
+        const t = g.append('text').attr('x', sx + 6).attr('y', top + 26).style('fill', '#fff').style('font-size', '12px').style('pointer-events', 'none').text(r.concepto);
+        while (t.node().getComputedTextLength() > sw - 12 && t.text().length > 3) t.text(t.text().slice(0, -2) + '…');
+        g.append('text').attr('x', sx + 6).attr('y', top + 44).style('fill', '#fff').style('font-size', '12px').style('pointer-events', 'none').text(fpEur(r.importe));
+      }
+      acc += r.importe;
+    });
+  });
+  const cols = document.createElement('div'); cols.className = 'fp-flow-cols';
+  blocks.forEach((b) => {
+    const col = document.createElement('div'); col.className = 'fp-flow-col';
+    const h3 = document.createElement('h3'); const nm = document.createElement('span'); const sw = document.createElement('i'); sw.style.background = b.c; nm.append(sw, b.k);
+    const tv = document.createElement('span'); tv.textContent = `${fpEur(b.total)} · ${fpPct(b.total / ing * 100)}`;
+    h3.append(nm, tv); col.append(h3);
+    if (b.k !== 'Ahorro en efectivo') {
+      const ul = document.createElement('ul');
+      b.items.forEach((r) => {
+        const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = r.concepto;
+        const v = document.createElement('span'); v.textContent = fpEur(r.importe); const p = document.createElement('span'); p.className = 'p'; p.textContent = fpPct(r.importe / b.total * 100); v.append(p);
+        li.append(a, v); ul.append(li);
+      });
+      col.append(ul);
+    }
+    cols.append(col);
+  });
+  el.append(cols);
+});
+document.querySelectorAll('.fp-tab').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.fp-tab').forEach((o) => {
+    const on = o === b;
+    o.setAttribute('aria-selected', on ? 'true' : 'false');
+    const p = document.getElementById(o.getAttribute('aria-controls'));
+    if (p) p.hidden = !on;
+  });
+}));
+dash.draw('c_pat', (el) => {
+  const d = dash.data('saldos');
+  if (d.status !== 'ok') return fpFail(el, d);
+  el.replaceChildren();
+  const get = (c, t) => d.data.filter((r) => r.cuenta === c && r.tipo === t).reduce((s, r) => s + Number(r.importe), 0);
+  const parts = [
+    {k: 'Invertido', v: get('Bróker', 'Inversiones'), c: dash.colors[0]},
+    {k: 'Bróker (efectivo)', v: get('Bróker', 'Efectivo'), c: dash.colors[2]},
+    {k: 'Cuenta corriente', v: get('Cuenta corriente', 'Efectivo'), c: dash.colors[1]}
+  ].filter((p) => p.v > 0);
+  const tot = d3.sum(parts, (p) => p.v);
+  const W = el.clientWidth || 260, H = 240, bw = 56;
+  const y = d3.scaleLinear([0, tot], [H - 2, 2]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Patrimonio: ' + parts.map((p) => `${p.k} ${fpEur(p.v)}`).join(', '));
+  const tip = fpTip(el);
+  let acc = 0;
+  const labs = [];
+  parts.forEach((p) => {
+    const y0 = y(acc), y1 = y(acc + p.v);
+    svg.append('rect').attr('x', 0).attr('y', y1).attr('width', bw).attr('height', Math.max(0, y0 - y1 - 1.5)).attr('rx', 3)
+      .style('fill', p.c)
+      .on('pointermove', (ev) => tip.show(ev, `${p.k}: ${fpEur(p.v)} (${fpPct(p.v / tot * 100)})`)).on('pointerleave', () => tip.hide());
+    labs.push({p, y: (y0 + y1) / 2});
+    acc += p.v;
+  });
+  const gap = 34;
+  labs.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < gap) labs[i].y = labs[i - 1].y + gap;
+  const over = labs.length ? labs[labs.length - 1].y - (H - 16) : 0;
+  if (over > 0) labs.forEach((l) => { l.y -= over; });
+  for (let i = labs.length - 2; i >= 0; i--) if (labs[i + 1].y - labs[i].y < gap) labs[i].y = labs[i + 1].y - gap;
+  labs.forEach((l) => {
+    const g = svg.append('g');
+    g.append('rect').attr('x', bw + 10).attr('y', l.y - 13).attr('width', 8).attr('height', 8).attr('rx', 2).style('fill', l.p.c);
+    g.append('text').attr('x', bw + 24).attr('y', l.y - 5).text(l.p.k);
+    g.append('text').attr('class', 'lbl').attr('x', bw + 24).attr('y', l.y + 11).text(`${fpEur(l.p.v)} · ${fpPct(l.p.v / tot * 100)}`);
+  });
+});
+const fpTot = () => { const d = dash.data('recuperar_tot'); return d.status === 'ok' && d.data && d.data[0] ? d.data[0] : null; };
+['fam', 'adel', 'subv', 'rec', 'pend'].forEach((k) => dash.draw('r_' + k, (el) => { const t = fpTot(); el.textContent = t ? fpEur(k === 'pend' ? t.pendiente : t[k]) : '—'; }));
+['fam', 'adel', 'subv', 'rec'].forEach((k) => dash.draw('rl_' + k, (ul) => {
+  const d = dash.data('recuperar');
+  ul.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const rows = d.data.filter((r) => r.grupo === k);
+  if (!rows.length) { const li = document.createElement('li'); li.textContent = 'Nada por ahora'; ul.append(li); return; }
+  rows.slice(0, k === 'rec' ? 12 : 50).forEach((r) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.textContent = r.concepto;
+    const m = document.createElement('span'); m.className = 'm'; m.textContent = r.cuenta + (k === 'rec' ? ' · ' + r.tipo.toLowerCase() : ''); a.append(m);
+    const v = document.createElement('span'); v.textContent = fpEur(r.importe);
+    li.append(a, v); ul.append(li);
+  });
+}));
+document.querySelectorAll('#btn-ocultar').forEach((b) => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  document.querySelectorAll('.fp').forEach((r) => r.classList.toggle('fp-oculto', on));
+}));
+const fpTrPend = () => { const d = dash.data('traspasos'); return d.status === 'ok' && d.data ? d.data.filter((r) => r.estado !== 'Hecho') : null; };
+dash.draw('tr_pend', (el) => { const rows = fpTrPend(); el.textContent = rows ? fpEur(rows.reduce((s, r) => s + fpN(r.importe), 0)) : '—'; });
+dash.draw('tr_list', (ul) => {
+  const rows = fpTrPend();
+  ul.replaceChildren();
+  if (!rows) return;
+  if (!rows.length) { const li = document.createElement('li'); li.textContent = 'Nada pendiente'; ul.append(li); return; }
+  rows.forEach((r) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.textContent = r.concepto;
+    const meta = document.createElement('span'); meta.className = 'm'; meta.textContent = fpFecha(r.fecha); a.append(meta);
+    const v = document.createElement('span'); v.textContent = fpEur(fpN(r.importe));
+    li.append(a, v); ul.append(li);
+  });
+});
+dash.draw('mov_n', (el) => { const d = dash.data('movimientos'); const per = fpSel(); el.textContent = d.status === 'ok' ? d.data.filter((r) => fpIn(r, per)).length + ' movimientos' : '—'; });
+let fpW = innerWidth;
+addEventListener('resize', () => { if (Math.abs(innerWidth - fpW) < 40) return; fpW = innerWidth; ['c_cartera', 'c_hist', 'c_flujo', 'c_pat'].forEach((n) => dash.draw(n)); });
+dash.init();
+</script>
+</body>
+</html>

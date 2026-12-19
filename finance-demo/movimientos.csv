@@ -1,0 +1,493 @@
+fecha,concepto,importe,cuenta,ambito,categoria,estado,bizum_recibido,periodo
+2025-12-27,Camiseta,17.65,Cuenta corriente,Personal,Ropa,Cobrado,0,2025-12
+2025-12-28,Cena familiar a domicilio,55.70,Cuenta corriente,Familiar,Restauración,Cobrado,55.70,2025-12
+2025-12-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2025-12
+2025-12-29,Cañas con amigos,0.72,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2025-12-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2025-12
+2025-12-30,Cena con amigos,40.02,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2025-12-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2025-12
+2025-12-31,Taxi / VTC,1.97,Bróker,Personal,Transporte,Cobrado,0,2025-12
+2026-01-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2025-12
+2026-01-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2025-12
+2026-01-04,Hamburguesería,27.54,Cuenta corriente,Personal,Restauración,Cobrado,0,2025-12
+2026-01-04,Taxi / VTC,12.81,Cuenta corriente,Personal,Transporte,Cobrado,0,2025-12
+2026-01-06,Bolera,1.41,Bróker,Personal,Ocio,Cobrado,0,2025-12
+2026-01-06,Calcetines,1.82,Bróker,Personal,Ropa,Cobrado,0,2025-12
+2026-01-06,Pádel,4.70,Bróker,Personal,Deporte,Cobrado,0,2025-12
+2026-01-07,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2026-01-08,Fruta y verdura,7.35,Cuenta corriente,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-08,Cena con amigos,7.96,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2026-01-08,Teatro,8.92,Bróker,Personal,Ocio,Cobrado,0,2025-12
+2026-01-08,Farmacia,14.99,Cuenta corriente,Personal,Salud,Cobrado,0,2025-12
+2026-01-08,Compra para casa,36.52,Bróker,Familiar,Supermercado,Cobrado,36.52,2025-12
+2026-01-09,Fruta y verdura,19.07,Bróker,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-10,Sushi,14.67,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2026-01-10,Gasolina,74.42,Bróker,Personal,Transporte,Cobrado,0,2025-12
+2026-01-11,Compra semanal,8.46,Bróker,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-11,Escape room,22.31,Cuenta corriente,Personal,Ocio,Cobrado,0,2025-12
+2026-01-13,Cañas con amigos,17.16,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2026-01-15,Snacks,8.10,Cuenta corriente,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-15,Snacks,2.79,Bróker,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-15,Snacks,6.64,Bróker,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-15,Café,1.50,Bróker,Personal,Restauración,Cobrado,0,2025-12
+2026-01-17,Zapatillas,52.62,Bróker,Personal,Ropa,Cobrado,0,2025-12
+2026-01-17,Compra para casa,60.74,Cuenta corriente,Familiar,Supermercado,Cobrado,60.74,2025-12
+2026-01-19,Café,3.16,Cuenta corriente,Personal,Restauración,Cobrado,0,2025-12
+2026-01-20,Pádel,7.17,Bróker,Personal,Deporte,Cobrado,0,2025-12
+2026-01-21,Cañas con amigos,13.97,Cuenta corriente,Personal,Restauración,Cobrado,0,2025-12
+2026-01-21,Farmacia (familia),2.19,Bróker,Familiar,Salud,Cobrado,2.19,2025-12
+2026-01-22,Compra semanal,0.93,Cuenta corriente,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-22,Excursión,17.48,Cuenta corriente,Personal,Viajes,Cobrado,0,2025-12
+2026-01-23,Compra semanal,54.26,Bróker,Personal,Supermercado,Cobrado,0,2025-12
+2026-01-27,Café,0.50,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-01
+2026-01-27,Cañas con amigos,19.12,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-01-27,Pádel,2.67,Bróker,Personal,Deporte,Cobrado,0,2026-01
+2026-01-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-01
+2026-01-29,Café,2.46,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-01-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-01
+2026-01-30,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-01-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-01
+2026-01-31,Cena con amigos,55.42,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-01
+2026-01-31,Compra para casa,88.07,Bróker,Familiar,Supermercado,Cobrado,88.07,2026-01
+2026-02-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-01
+2026-02-01,Bebidas,11.22,Bróker,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-01,Menú del día,7.34,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-01
+2026-02-01,Cañas con amigos,2.46,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-02-01,Pádel,10.44,Bróker,Personal,Deporte,Cobrado,0,2026-01
+2026-02-01,Flores,14.78,Cuenta corriente,Personal,Regalos,Cobrado,0,2026-01
+2026-02-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-01
+2026-02-03,Snacks,6.79,Bróker,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-03,Escape room,25.68,Bróker,Personal,Ocio,Cobrado,0,2026-01
+2026-02-03,Camiseta,13.30,Bróker,Personal,Ropa,Cobrado,0,2026-01
+2026-02-03,Sudadera,18.86,Bróker,Personal,Ropa,Cobrado,0,2026-01
+2026-02-05,Compra semanal,61.45,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-05,Panadería,0.50,Bróker,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-07,Snacks,3.10,Bróker,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-09,Bebidas,0.92,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-09,Hamburguesería,22.96,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-01
+2026-02-09,Dentista,79.74,Bróker,Personal,Salud,Cobrado,0,2026-01
+2026-02-10,Pizza a domicilio,6.50,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-02-12,Panadería,7.16,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-14,Menú del día,16.69,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-02-15,Regalo de cumpleaños,49.66,Bróker,Personal,Regalos,Cobrado,0,2026-01
+2026-02-16,Panadería,2.76,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-16,Camiseta,29.98,Bróker,Personal,Ropa,Cobrado,0,2026-01
+2026-02-18,Compra semanal,46.55,Bróker,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-18,Café,3.34,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-02-20,Fruta y verdura,17.25,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-21,Compra semanal,18.22,Bróker,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-22,Cena con amigos,3.72,Bróker,Personal,Restauración,Cobrado,0,2026-01
+2026-02-24,Compra semanal,12.65,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-01
+2026-02-24,Regalo conjunto,3.24,Cuenta corriente,Adelanto,Regalos,Cobrado,3.24,2026-01
+2026-02-25,Peluquería,12.54,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-01
+2026-02-27,Café,1.40,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-01,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-02
+2026-03-01,Compra semanal,46.56,Bróker,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-01,Café,1.61,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-02,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-02
+2026-03-02,Café,1.14,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-02,Cañas con amigos,19.44,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-03,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-02
+2026-03-04,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-02
+2026-03-05,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-02
+2026-03-05,Pizza a domicilio,29.78,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-02
+2026-03-05,Brunch,3.23,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-07,Bebidas,15.69,Bróker,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-07,Compra para casa,76.00,Cuenta corriente,Familiar,Supermercado,Cobrado,76.00,2026-02
+2026-03-09,Hamburguesería,6.23,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-09,Gasolina,48.64,Bróker,Personal,Transporte,Cobrado,0,2026-02
+2026-03-10,Bolera,20.36,Bróker,Personal,Ocio,Cobrado,0,2026-02
+2026-03-10,Taxi / VTC,19.06,Bróker,Personal,Transporte,Cobrado,0,2026-02
+2026-03-11,Compra semanal,6.63,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-11,Cañas con amigos,12.43,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-12,Fruta y verdura,6.42,Bróker,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-14,Compra semanal,59.28,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-14,Bebidas,1.34,Bróker,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-14,Camiseta,1.84,Cuenta corriente,Personal,Ropa,Cobrado,0,2026-02
+2026-03-15,Cañas con amigos,4.77,Bróker,Personal,Restauración,Cobrado,0,2026-02
+2026-03-15,Flores,9.59,Cuenta corriente,Personal,Regalos,Cobrado,0,2026-02
+2026-03-17,Café,2.09,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-02
+2026-03-18,Cena con amigos,34.77,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-02
+2026-03-19,Gasolina,14.07,Bróker,Personal,Transporte,Cobrado,0,2026-02
+2026-03-20,Fruta y verdura,14.58,Bróker,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-20,Discoteca,11.32,Bróker,Personal,Ocio,Cobrado,0,2026-02
+2026-03-21,Sudadera,38.17,Cuenta corriente,Personal,Ropa,Cobrado,0,2026-02
+2026-03-22,Cena familiar a domicilio,7.51,Bróker,Familiar,Restauración,Cobrado,7.51,2026-02
+2026-03-23,Compra semanal,21.80,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-23,Café,3.09,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-02
+2026-03-23,Regalo conjunto,44.90,Bróker,Adelanto,Regalos,Cobrado,44.90,2026-02
+2026-03-24,Productos de limpieza,12.17,Bróker,Personal,Supermercado,Cobrado,0,2026-02
+2026-03-25,Cine,0.50,Bróker,Personal,Ocio,Cobrado,0,2026-02
+2026-03-27,Café,2.34,Bróker,Personal,Restauración,Cobrado,0,2026-03
+2026-03-28,Compra para casa,39.01,Cuenta corriente,Familiar,Supermercado,Cobrado,39.01,2026-03
+2026-03-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-03
+2026-03-29,Bolera,21.68,Bróker,Personal,Ocio,Cobrado,0,2026-03
+2026-03-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-03
+2026-03-30,Compra semanal,51.40,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-03-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-03
+2026-03-31,Panadería,5.96,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-03
+2026-03-31,Snacks,8.85,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-03
+2026-04-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-03
+2026-04-02,Panadería,0.62,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-03,Pantalones,23.73,Bróker,Personal,Ropa,Cobrado,0,2026-03
+2026-04-04,Peluquería,27.67,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-03
+2026-04-05,Café,2.99,Bróker,Personal,Restauración,Cobrado,0,2026-03
+2026-04-06,Sushi,28.19,Bróker,Personal,Restauración,Cobrado,0,2026-03
+2026-04-06,Cine,3.73,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-03
+2026-04-07,Panadería,0.50,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-09,Snacks,2.42,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-10,Compra semanal,30.70,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-10,Productos de higiene,2.00,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-03
+2026-04-10,App de pago,7.43,Cuenta corriente,Personal,Tecnología,Cobrado,0,2026-03
+2026-04-12,Bebidas,2.68,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-12,Cena con amigos,21.94,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-03
+2026-04-13,Cine,10.34,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-03
+2026-04-14,Farmacia,17.46,Bróker,Personal,Salud,Cobrado,0,2026-03
+2026-04-14,Cable USB-C,1.92,Cuenta corriente,Personal,Tecnología,Cobrado,0,2026-03
+2026-04-14,Cena de grupo (pagué yo),15.16,Bróker,Adelanto,Restauración,Cobrado,15.16,2026-03
+2026-04-15,Café,0.50,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-03
+2026-04-15,Libro,14.79,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-03
+2026-04-16,Compra semanal,24.57,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-16,Panadería,5.03,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-17,Farmacia,8.10,Cuenta corriente,Personal,Salud,Cobrado,0,2026-03
+2026-04-19,Pizza a domicilio,12.38,Bróker,Personal,Restauración,Cobrado,0,2026-03
+2026-04-19,Pádel,3.89,Bróker,Personal,Deporte,Cobrado,0,2026-03
+2026-04-19,Entradas de concierto para amigos,144.10,Bróker,Adelanto,Ocio,Cobrado,144.10,2026-03
+2026-04-20,Productos de higiene,10.68,Bróker,Personal,Cuidado personal,Cobrado,0,2026-03
+2026-04-20,Material deportivo,21.55,Bróker,Personal,Deporte,Cobrado,0,2026-03
+2026-04-22,Taxi / VTC,1.10,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-03
+2026-04-22,Compra para casa,82.19,Bróker,Familiar,Supermercado,Cobrado,82.19,2026-03
+2026-04-23,Bebidas,16.57,Bróker,Personal,Supermercado,Cobrado,0,2026-03
+2026-04-24,Taxi / VTC,20.05,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-03
+2026-04-25,Tren,34.97,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-03
+2026-04-25,Pádel,7.47,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-03
+2026-04-27,Snacks,9.14,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-04
+2026-04-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-04
+2026-04-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-04
+2026-04-30,Compra semanal,68.53,Bróker,Personal,Supermercado,Cobrado,0,2026-04
+2026-04-30,Museo,2.81,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-04
+2026-05-01,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-04
+2026-05-02,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-04
+2026-05-02,Parking,6.33,Bróker,Personal,Transporte,Cobrado,0,2026-04
+2026-05-02,Pádel,3.70,Bróker,Personal,Deporte,Cobrado,0,2026-04
+2026-05-03,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-04
+2026-05-03,Cañas con amigos,9.77,Bróker,Personal,Restauración,Cobrado,0,2026-04
+2026-05-05,Compra para casa,39.73,Cuenta corriente,Familiar,Supermercado,Cobrado,39.73,2026-04
+2026-05-06,Compra semanal,61.59,Bróker,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-06,Parking,7.93,Bróker,Personal,Transporte,Cobrado,0,2026-04
+2026-05-06,Menaje de cocina,5.15,Bróker,Personal,Hogar,Cobrado,0,2026-04
+2026-05-08,Bebidas,2.42,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-11,Panadería,6.44,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-12,Regalo de cumpleaños,13.55,Bróker,Personal,Regalos,Cobrado,0,2026-04
+2026-05-12,Regalo de cumpleaños,35.68,Bróker,Personal,Regalos,Cobrado,0,2026-04
+2026-05-13,Productos de higiene,10.25,Bróker,Personal,Cuidado personal,Cobrado,0,2026-04
+2026-05-15,Panadería,7.74,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-15,Productos de limpieza,13.95,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-15,Concierto,76.92,Bróker,Personal,Ocio,Cobrado,0,2026-04
+2026-05-15,Pádel,9.31,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-04
+2026-05-15,Gasolina del coche familiar,60.72,Bróker,Familiar,Transporte,Cobrado,60.72,2026-04
+2026-05-16,Compra semanal,11.49,Bróker,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-16,Panadería,3.32,Bróker,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-16,Cañas con amigos,19.48,Bróker,Personal,Restauración,Cobrado,0,2026-04
+2026-05-16,Cine,6.67,Bróker,Personal,Ocio,Cobrado,0,2026-04
+2026-05-16,Discoteca,23.18,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-04
+2026-05-17,Farmacia,0.50,Cuenta corriente,Personal,Salud,Cobrado,0,2026-04
+2026-05-18,Snacks,0.50,Bróker,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-19,Discoteca,0.59,Bróker,Personal,Ocio,Cobrado,0,2026-04
+2026-05-22,Cena de grupo (pagué yo),8.15,Bróker,Adelanto,Restauración,Cobrado,8.15,2026-04
+2026-05-23,Parking,2.98,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-04
+2026-05-23,Compra para casa,79.46,Cuenta corriente,Familiar,Supermercado,Cobrado,79.46,2026-04
+2026-05-24,Panadería,1.49,Bróker,Personal,Supermercado,Cobrado,0,2026-04
+2026-05-27,Café,3.38,Bróker,Personal,Restauración,Cobrado,0,2026-05
+2026-05-28,Regalo conjunto,34.28,Cuenta corriente,Adelanto,Regalos,Cobrado,34.28,2026-05
+2026-05-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-05
+2026-05-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-05
+2026-05-30,Cine,10.00,Bróker,Personal,Ocio,Cobrado,0,2026-05
+2026-05-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-05
+2026-06-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-05
+2026-06-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-05
+2026-06-05,Peluquería,24.35,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-05
+2026-06-06,Compra semanal,69.89,Bróker,Personal,Supermercado,Cobrado,0,2026-05
+2026-06-06,Cena de grupo (pagué yo),104.03,Bróker,Adelanto,Restauración,Cobrado,104.03,2026-05
+2026-06-07,Menú del día,16.49,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-05
+2026-06-07,Farmacia,3.43,Bróker,Personal,Salud,Cobrado,0,2026-05
+2026-06-09,Compra semanal,65.96,Bróker,Personal,Supermercado,Cobrado,0,2026-05
+2026-06-10,Compra semanal,19.61,Bróker,Personal,Supermercado,Cobrado,0,2026-05
+2026-06-10,Panadería,0.50,Bróker,Personal,Supermercado,Cobrado,0,2026-05
+2026-06-10,Compra para casa,57.18,Cuenta corriente,Familiar,Supermercado,Cobrado,57.18,2026-05
+2026-06-11,Regalo de cumpleaños,19.57,Cuenta corriente,Personal,Regalos,Cobrado,0,2026-05
+2026-06-12,Cena familiar a domicilio,13.21,Bróker,Familiar,Restauración,Cobrado,13.21,2026-05
+2026-06-12,Curso de idiomas (subvencionado),168.44,Bróker,Subvención,Formación,Cobrado,168.44,2026-05
+2026-06-13,Parking,7.97,Bróker,Personal,Transporte,Cobrado,0,2026-05
+2026-06-15,Panadería,4.65,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-05
+2026-06-20,Café,2.45,Bróker,Personal,Restauración,Cobrado,0,2026-05
+2026-06-20,Café,1.38,Bróker,Personal,Restauración,Cobrado,0,2026-05
+2026-06-22,Videojuego,13.22,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-05
+2026-06-23,Compra semanal,4.63,Bróker,Personal,Supermercado,Cobrado,0,2026-05
+2026-06-23,Café,1.06,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-05
+2026-06-23,Cañas con amigos,2.50,Bróker,Personal,Restauración,Cobrado,0,2026-05
+2026-06-28,Bebidas,1.62,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-06
+2026-06-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-06
+2026-06-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-06
+2026-07-01,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-06
+2026-07-02,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-06
+2026-07-02,Vuelo,107.92,Cuenta corriente,Personal,Viajes,Cobrado,0,2026-06
+2026-07-02,Hotel,116.69,Bróker,Personal,Viajes,Cobrado,0,2026-06
+2026-07-03,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-06
+2026-07-03,Fruta y verdura,4.51,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-06
+2026-07-04,Cena con amigos,21.15,Bróker,Personal,Restauración,Cobrado,0,2026-06
+2026-07-06,Snacks,9.10,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-06
+2026-07-06,Cine,10.58,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-06
+2026-07-07,Compra semanal,23.21,Bróker,Personal,Supermercado,Cobrado,0,2026-06
+2026-07-07,Café,2.57,Bróker,Personal,Restauración,Cobrado,0,2026-06
+2026-07-07,Hotel,60.37,Bróker,Personal,Viajes,Cobrado,0,2026-06
+2026-07-08,Cena con amigos,33.47,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-06
+2026-07-09,Gasolina,49.31,Bróker,Personal,Transporte,Cobrado,0,2026-06
+2026-07-10,Compra para casa,7.31,Bróker,Familiar,Supermercado,Cobrado,7.31,2026-06
+2026-07-11,Gasolina del coche familiar,61.01,Cuenta corriente,Familiar,Transporte,Cobrado,61.01,2026-06
+2026-07-13,Peluquería,16.93,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-06
+2026-07-16,Bebidas,11.58,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-06
+2026-07-17,Compra semanal,68.11,Bróker,Personal,Supermercado,Cobrado,0,2026-06
+2026-07-18,Café,0.72,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-06
+2026-07-20,Snacks,3.56,Bróker,Personal,Supermercado,Cobrado,0,2026-06
+2026-07-20,Menú del día,22.99,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-06
+2026-07-21,Menú del día,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-06
+2026-07-21,Videojuego,12.34,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-06
+2026-07-21,Pantalones,30.87,Bróker,Personal,Ropa,Cobrado,0,2026-06
+2026-07-22,Regalo de cumpleaños,8.86,Cuenta corriente,Personal,Regalos,Cobrado,0,2026-06
+2026-07-27,Fruta y verdura,21.05,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-07
+2026-07-27,Menú del día,7.27,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-07-28,Café,2.90,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-07-28,Discoteca,22.51,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-07
+2026-07-28,Compra para casa,7.83,Bróker,Familiar,Supermercado,Cobrado,7.83,2026-07
+2026-07-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-07
+2026-07-29,Bebidas,10.72,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-07-29,Pizza a domicilio,4.64,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-07-29,Parking,3.56,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-07
+2026-07-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-07
+2026-07-30,Compra para casa,56.95,Bróker,Familiar,Supermercado,Cobrado,56.95,2026-07
+2026-07-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-07
+2026-07-31,Café,2.76,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-08-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-07
+2026-08-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-07
+2026-08-02,Panadería,2.83,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-02,Menú del día,22.99,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-08-02,Hotel,116.97,Bróker,Personal,Viajes,Cobrado,0,2026-07
+2026-08-04,Gasolina,68.34,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-07
+2026-08-05,Compra semanal,54.66,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-05,Libro,8.88,Bróker,Personal,Ocio,Cobrado,0,2026-07
+2026-08-05,Cable USB-C,1.86,Cuenta corriente,Personal,Tecnología,Cobrado,0,2026-07
+2026-08-06,Fruta y verdura,21.29,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-06,Café,0.95,Bróker,Personal,Restauración,Cobrado,0,2026-07
+2026-08-07,Peluquería,7.21,Bróker,Personal,Cuidado personal,Cobrado,0,2026-07
+2026-08-09,Dentista,87.58,Bróker,Personal,Salud,Cobrado,0,2026-07
+2026-08-09,Hotel,41.62,Cuenta corriente,Personal,Viajes,Cobrado,0,2026-07
+2026-08-10,Compra semanal,12.99,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-10,Fruta y verdura,2.14,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-10,Café,0.97,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-08-10,Café,1.22,Bróker,Personal,Restauración,Cobrado,0,2026-07
+2026-08-10,Menú del día,22.87,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-08-11,Café,2.17,Bróker,Personal,Restauración,Cobrado,0,2026-07
+2026-08-12,Productos de limpieza,6.26,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-12,Regalo de cumpleaños,14.07,Bróker,Personal,Regalos,Cobrado,0,2026-07
+2026-08-14,Panadería,6.15,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-14,Cañas con amigos,2.66,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-08-14,Pádel,5.03,Bróker,Personal,Deporte,Cobrado,0,2026-07
+2026-08-14,Curso online,8.84,Cuenta corriente,Personal,Formación,Cobrado,0,2026-07
+2026-08-15,Pádel,11.31,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-07
+2026-08-17,Bebidas,5.77,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-17,Pádel,9.10,Bróker,Personal,Deporte,Cobrado,0,2026-07
+2026-08-19,Cañas con amigos,21.07,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-07
+2026-08-19,Parking,1.63,Bróker,Personal,Transporte,Cobrado,0,2026-07
+2026-08-20,Cañas con amigos,17.12,Bróker,Personal,Restauración,Cobrado,0,2026-07
+2026-08-21,Vuelo,111.36,Bróker,Personal,Viajes,Cobrado,0,2026-07
+2026-08-24,Parking,7.03,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-07
+2026-08-24,Regalo de cumpleaños,40.35,Bróker,Personal,Regalos,Cobrado,0,2026-07
+2026-08-25,Compra semanal,21.16,Bróker,Personal,Supermercado,Cobrado,0,2026-07
+2026-08-25,Gasolina,2.52,Bróker,Personal,Transporte,Cobrado,0,2026-07
+2026-08-27,Hamburguesería,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-08
+2026-08-27,Pádel,11.17,Bróker,Personal,Deporte,Cobrado,0,2026-08
+2026-08-28,Café,2.15,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-08
+2026-08-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-08
+2026-08-29,Productos de limpieza,16.20,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-08-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-08
+2026-08-30,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-08
+2026-08-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-08
+2026-08-31,Compra semanal,30.40,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-08
+2026-08-31,Gasolina,51.36,Bróker,Personal,Transporte,Cobrado,0,2026-08
+2026-08-31,Regalo conjunto,47.39,Cuenta corriente,Adelanto,Regalos,Cobrado,47.39,2026-08
+2026-09-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-08
+2026-09-01,Café,3.56,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-08
+2026-09-01,Compra para casa,52.31,Bróker,Familiar,Supermercado,Cobrado,52.31,2026-08
+2026-09-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-08
+2026-09-02,Sushi,30.16,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-08
+2026-09-04,Cañas con amigos,21.56,Bróker,Personal,Restauración,Cobrado,0,2026-08
+2026-09-08,Snacks,0.55,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-10,Pádel,0.83,Bróker,Personal,Deporte,Cobrado,0,2026-08
+2026-09-11,Compra semanal,53.42,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-11,Farmacia,17.55,Cuenta corriente,Personal,Salud,Cobrado,0,2026-08
+2026-09-14,Bebidas,0.50,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-14,Cena familiar a domicilio,3.04,Cuenta corriente,Familiar,Restauración,Cobrado,3.04,2026-08
+2026-09-15,Café,3.20,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-08
+2026-09-16,Compra semanal,66.07,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-16,Café,0.93,Bróker,Personal,Restauración,Cobrado,0,2026-08
+2026-09-16,Perfume,56.00,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-08
+2026-09-18,Inscripción a una carrera,15.59,Bróker,Personal,Deporte,Cobrado,0,2026-08
+2026-09-18,Regalo de cumpleaños,28.38,Bróker,Personal,Regalos,Cobrado,0,2026-08
+2026-09-19,Panadería,7.25,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-20,Compra semanal,5.80,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-20,Panadería,1.95,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-20,Taxi / VTC,8.07,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-08
+2026-09-21,Bebidas,15.85,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-22,Panadería,6.64,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-22,Material deportivo,34.96,Bróker,Personal,Deporte,Cobrado,0,2026-08
+2026-09-24,Panadería,1.55,Bróker,Personal,Supermercado,Cobrado,0,2026-08
+2026-09-24,Farmacia,5.77,Bróker,Personal,Salud,Cobrado,0,2026-08
+2026-09-24,Pádel,2.85,Bróker,Personal,Deporte,Cobrado,0,2026-08
+2026-09-25,Pizza a domicilio,13.84,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-08
+2026-09-25,Libro,9.45,Bróker,Personal,Ocio,Cobrado,0,2026-08
+2026-09-25,Compra para casa,11.95,Bróker,Familiar,Supermercado,Cobrado,11.95,2026-08
+2026-09-27,Menú del día,7.99,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-09
+2026-09-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-09
+2026-09-29,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-09-29,Menú del día,14.32,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-09-29,Compra para casa,24.79,Bróker,Familiar,Supermercado,Cobrado,24.79,2026-09
+2026-09-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-09
+2026-09-30,Compra semanal,2.07,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-09
+2026-09-30,Cena familiar a domicilio,57.73,Cuenta corriente,Familiar,Restauración,Cobrado,57.73,2026-09
+2026-10-01,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-09
+2026-10-01,Panadería,7.19,Bróker,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-02,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-09
+2026-10-02,Menú del día,6.92,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-10-03,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-09
+2026-10-03,Fruta y verdura,9.19,Bróker,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-03,Farmacia,9.92,Bróker,Personal,Salud,Cobrado,0,2026-09
+2026-10-04,Panadería,4.77,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-04,Cena con amigos,19.36,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-10-04,Gasolina del coche familiar,15.21,Bróker,Familiar,Transporte,Cobrado,15.21,2026-09
+2026-10-06,Cine,10.36,Bróker,Personal,Ocio,Cobrado,0,2026-09
+2026-10-07,Cena con amigos,39.19,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-10-07,Taxi / VTC,16.57,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-09
+2026-10-08,Café,2.47,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-10-08,Hamburguesería,25.28,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-10-10,Panadería,0.91,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-10,Funda del móvil,1.72,Cuenta corriente,Personal,Tecnología,Cobrado,0,2026-09
+2026-10-10,Compra para casa,76.42,Bróker,Familiar,Supermercado,Cobrado,76.42,2026-09
+2026-10-11,Compra semanal,69.12,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-11,Cine,6.74,Bróker,Personal,Ocio,Cobrado,0,2026-09
+2026-10-11,Productos de higiene,6.86,Bróker,Personal,Cuidado personal,Cobrado,0,2026-09
+2026-10-12,Pádel,3.70,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-09
+2026-10-14,Fruta y verdura,15.29,Bróker,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-14,Cañas con amigos,7.35,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-09
+2026-10-16,Concierto,79.65,Bróker,Personal,Ocio,Cobrado,0,2026-09
+2026-10-17,Discoteca,23.08,Bróker,Personal,Ocio,Cobrado,0,2026-09
+2026-10-18,Fruta y verdura,10.05,Bróker,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-19,Compra semanal,16.50,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-19,Compra semanal,61.94,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-09
+2026-10-19,Productos de higiene,12.58,Bróker,Personal,Cuidado personal,Cobrado,0,2026-09
+2026-10-21,Pizza a domicilio,28.32,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-09
+2026-10-21,Cañas con amigos,7.58,Bróker,Personal,Restauración,Cobrado,0,2026-09
+2026-10-21,Taxi / VTC,1.56,Bróker,Personal,Transporte,Cobrado,0,2026-09
+2026-10-22,Bolera,8.62,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-09
+2026-10-22,Gasolina,7.18,Bróker,Personal,Transporte,Cobrado,0,2026-09
+2026-10-23,Sushi,3.02,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-09
+2026-10-23,Cañas con amigos,13.85,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-09
+2026-10-23,Pádel,11.47,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-09
+2026-10-24,Pádel,10.26,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-09
+2026-10-25,Peluquería,3.97,Bróker,Personal,Cuidado personal,Cobrado,0,2026-09
+2026-10-27,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-10-27,Cena con amigos,23.79,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-10-28,Cañas con amigos,5.04,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-10-28,Taxi / VTC,6.51,Bróker,Personal,Transporte,Cobrado,0,2026-10
+2026-10-28,Decoración,10.92,Cuenta corriente,Personal,Hogar,Cobrado,0,2026-10
+2026-10-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-10
+2026-10-29,Compra semanal,25.63,Bróker,Personal,Supermercado,Cobrado,0,2026-10
+2026-10-29,Gasolina,63.27,Bróker,Personal,Transporte,Cobrado,0,2026-10
+2026-10-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-10
+2026-10-30,Farmacia,5.90,Cuenta corriente,Personal,Salud,Cobrado,0,2026-10
+2026-10-30,Productos de higiene,14.66,Cuenta corriente,Personal,Cuidado personal,Cobrado,0,2026-10
+2026-10-30,Excursión,47.90,Bróker,Personal,Viajes,Cobrado,0,2026-10
+2026-10-30,Compra para casa,16.96,Cuenta corriente,Familiar,Supermercado,Cobrado,16.96,2026-10
+2026-10-31,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-10
+2026-10-31,Parking,1.11,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-10
+2026-11-01,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-10
+2026-11-01,Productos de higiene,4.27,Bróker,Personal,Cuidado personal,Cobrado,0,2026-10
+2026-11-02,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-10
+2026-11-03,Gasolina,8.59,Bróker,Personal,Transporte,Cobrado,0,2026-10
+2026-11-04,Pizza a domicilio,33.80,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-11-04,Plantas,21.56,Bróker,Personal,Hogar,Cobrado,0,2026-10
+2026-11-05,Cañas con amigos,6.35,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-10
+2026-11-05,Entrada de fútbol,63.91,Bróker,Personal,Ocio,Cobrado,0,2026-10
+2026-11-05,Tren,32.23,Bróker,Personal,Transporte,Cobrado,0,2026-10
+2026-11-05,Cena de grupo (pagué yo),103.30,Bróker,Adelanto,Restauración,Cobrado,103.30,2026-10
+2026-11-06,Cañas con amigos,12.28,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-11-07,Bolera,19.17,Bróker,Personal,Ocio,Cobrado,0,2026-10
+2026-11-07,Cena familiar a domicilio,33.85,Cuenta corriente,Familiar,Restauración,Cobrado,33.85,2026-10
+2026-11-08,Discoteca,33.08,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-10
+2026-11-09,Cena con amigos,31.67,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-11-10,Café,1.99,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-10
+2026-11-10,Menú del día,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-11-10,Taxi / VTC,18.23,Bróker,Personal,Transporte,Cobrado,0,2026-10
+2026-11-11,Compra semanal,61.39,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-11,Compra semanal,54.24,Bróker,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-12,Productos de limpieza,21.11,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-15,Panadería,4.78,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-16,Café,3.05,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-10
+2026-11-17,Snacks,0.50,Bróker,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-17,Parking,2.45,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-10
+2026-11-17,Peluquería,18.06,Bróker,Personal,Cuidado personal,Cobrado,0,2026-10
+2026-11-18,Videojuego,33.83,Bróker,Personal,Ocio,Cobrado,0,2026-10
+2026-11-19,Vuelo,12.44,Bróker,Personal,Viajes,Cobrado,0,2026-10
+2026-11-20,Farmacia (familia),8.77,Bróker,Familiar,Salud,Cobrado,8.77,2026-10
+2026-11-22,Panadería,2.77,Bróker,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-22,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-10
+2026-11-22,Menú del día,21.37,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-10
+2026-11-22,Menú del día,10.57,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-10
+2026-11-23,Compra semanal,30.25,Bróker,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-23,Snacks,9.58,Bróker,Personal,Supermercado,Cobrado,0,2026-10
+2026-11-25,Discoteca,1.35,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-10
+2026-11-25,Parking,4.96,Bróker,Personal,Transporte,Cobrado,0,2026-10
+2026-11-27,Cena con amigos,0.92,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-11
+2026-11-27,Zapatillas,126.42,Cuenta corriente,Personal,Ropa,Cobrado,0,2026-11
+2026-11-27,Pádel,1.28,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-11
+2026-11-29,Plataforma de series,20.77,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-11
+2026-11-29,Café,3.16,Bróker,Personal,Restauración,Cobrado,0,2026-11
+2026-11-29,Auriculares,5.70,Cuenta corriente,Personal,Tecnología,Cobrado,0,2026-11
+2026-11-29,Decoración,27.19,Bróker,Personal,Hogar,Cobrado,0,2026-11
+2026-11-29,Gasolina del coche familiar,77.85,Bróker,Familiar,Transporte,Cobrado,77.85,2026-11
+2026-11-30,Música en streaming,9.64,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-11
+2026-11-30,Cañas con amigos,3.76,Bróker,Personal,Restauración,Cobrado,0,2026-11
+2026-12-01,Almacenamiento en la nube,4.62,Cuenta corriente,Personal,Suscripciones,Cobrado,0,2026-11
+2026-12-01,Compra semanal,53.56,Bróker,Personal,Supermercado,Cobrado,0,2026-11
+2026-12-01,Concierto,30.51,Bróker,Personal,Ocio,Cobrado,0,2026-11
+2026-12-02,Cuota del gimnasio,15.51,Cuenta corriente,Personal,Deporte,Cobrado,0,2026-11
+2026-12-02,Compra para casa,76.37,Bróker,Familiar,Supermercado,Cobrado,0.00,2026-11
+2026-12-03,Abono de transporte,23.12,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-11
+2026-12-03,Café,2.83,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-11
+2026-12-03,Hamburguesería,24.29,Bróker,Personal,Restauración,Cobrado,0,2026-11
+2026-12-03,Gasolina,19.28,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-11
+2026-12-03,Taxi / VTC,15.59,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-11
+2026-12-03,Camiseta,22.90,Bróker,Personal,Ropa,Cobrado,0,2026-11
+2026-12-04,Café,0.85,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-11
+2026-12-04,Vuelo,54.98,Bróker,Personal,Viajes,Cobrado,0,2026-11
+2026-12-05,Café,0.50,Bróker,Personal,Restauración,Cobrado,0,2026-11
+2026-12-05,Entrada de fútbol,47.46,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-11
+2026-12-05,Farmacia,2.03,Bróker,Personal,Salud,Cobrado,0,2026-11
+2026-12-07,Pádel,10.75,Bróker,Personal,Deporte,Cobrado,0,2026-11
+2026-12-08,Compra semanal,18.15,Bróker,Personal,Supermercado,Cobrado,0,2026-11
+2026-12-08,Compra semanal,27.15,Cuenta corriente,Personal,Supermercado,Cobrado,0,2026-11
+2026-12-08,Café,0.57,Cuenta corriente,Personal,Restauración,Cobrado,0,2026-11
+2026-12-08,Camiseta,3.51,Bróker,Personal,Ropa,Cobrado,0,2026-11
+2026-12-08,Cena familiar a domicilio,17.36,Bróker,Familiar,Restauración,Cobrado,17.36,2026-11
+2026-12-09,Fruta y verdura,9.84,Bróker,Personal,Supermercado,Cobrado,0,2026-11
+2026-12-09,Panadería,5.63,Bróker,Personal,Supermercado,Pendiente,0,2026-11
+2026-12-09,Cine,12.26,Bróker,Personal,Ocio,Cobrado,0,2026-11
+2026-12-10,Compra semanal,68.55,Bróker,Personal,Supermercado,Cobrado,0,2026-11
+2026-12-11,Videojuego,49.50,Bróker,Personal,Ocio,Cobrado,0,2026-11
+2026-12-12,Café,3.06,Bróker,Personal,Restauración,Cobrado,0,2026-11
+2026-12-12,Libro,12.43,Cuenta corriente,Personal,Ocio,Cobrado,0,2026-11
+2026-12-13,Taxi / VTC,3.86,Cuenta corriente,Personal,Transporte,Cobrado,0,2026-11
+2026-12-13,Farmacia,10.47,Cuenta corriente,Personal,Salud,Cobrado,0,2026-11
+2026-12-13,Regalo de cumpleaños,32.82,Cuenta corriente,Personal,Regalos,Cobrado,0,2026-11
+2026-12-16,Compra para casa,18.22,Bróker,Familiar,Supermercado,Cobrado,18.22,2026-11
