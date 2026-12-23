@@ -56,7 +56,7 @@ window.dash = (() => {
 </script>
 </head>
 <body>
-<div class="top"><div class="in"><a href="../">← Álvaro Rodríguez Gisbert · AI projects</a><span style="color:var(--color-fg-muted)">Datos reales de Garmin · copia del panel a 16 dic 2026</span></div></div>
+<div class="top"><div class="in"><a href="../">← Álvaro Rodríguez Gisbert · AI projects</a><span style="color:var(--color-fg-muted)">Datos reales de Garmin · copia del panel a 20 dic 2026</span></div></div>
 <div class="page">
 <style>
 .lx{max-width:1180px;margin-inline:auto;font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
@@ -539,7 +539,7 @@ dash.draw('weekchart',el=>{const w=get('weeks'),rn=get('runs'),lo=kv('vol_target
 
 dash.draw('fatiguechart',el=>{const l=get('load');if(!l)return;const d=l.filter(r=>r.trimp7!=null),h=l.filter(r=>r.hrv!=null&&r.date>='2026-10-03');const c=box(el,260);
   const m={t:12,r:40,b:42,l:40},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
-  const x=d3.scaleUtc().domain([pd('2026-10-03'),pd('2026-12-16')]).range([0,iw]);
+  const x=d3.scaleUtc().domain([pd('2026-10-03'),pd('2026-12-20')]).range([0,iw]);
   const y1=d3.scaleLinear().domain([0,Math.ceil(d3.max(d,r=>r.trimp7)/100)*100]).range([ih,0]),y2=d3.scaleLinear().domain([50,110]).range([ih,0]);
   g.append('g').call(d3.axisLeft(y1).ticks(5).tickSize(-iw)).call(ax);
   g.append('g').attr('transform','translate('+iw+',0)').call(d3.axisRight(y2).ticks(5).tickSize(0)).call(ax);
@@ -553,7 +553,7 @@ dash.draw('fatiguechart',el=>{const l=get('load');if(!l)return;const d=l.filter(
 
 dash.draw('pacechart',el=>{const r=get('runs'),k=kv('goal_pace_s');if(!r||!k)return;const d=r.filter(a=>a.pace_s!=null);const c=box(el,280);
   const m={t:12,r:14,b:42,l:44},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
-  const x=d3.scaleUtc().domain([pd('2026-09-28'),pd('2026-12-16')]).range([0,iw]),y=d3.scaleLinear().domain([460,330]).range([ih,0]);
+  const x=d3.scaleUtc().domain([pd('2026-09-28'),pd('2026-12-20')]).range([0,iw]),y=d3.scaleLinear().domain([460,330]).range([ih,0]);
   g.append('g').call(d3.axisLeft(y).tickValues([340,360,380,400,420,440,460]).tickSize(-iw).tickFormat(ps)).call(ax);
   g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).ticks(Math.max(3,Math.floor(iw/80))).tickSize(0).tickFormat(t=>fd(t.toISOString().slice(0,10)))).call(ax);
   g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(k.value)).attr('y2',y(k.value)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3');
@@ -564,7 +564,7 @@ dash.draw('pacechart',el=>{const r=get('runs'),k=kv('goal_pace_s');if(!r||!k)ret
 
 function lineChart(el,o){const b=get('body');if(!b)return;const c=box(el,o.h||260);
   const m={t:14,r:10,b:40,l:38},iw=c.w-m.l-m.r,ih=c.h-m.t-m.b;const g=c.svg.append('g').attr('transform','translate('+m.l+','+m.t+')');
-  const x=d3.scaleUtc().domain([pd('2026-10-01'),pd('2026-12-16')]).range([0,iw]),y=d3.scaleLinear().domain(o.dom).range([ih,0]);
+  const x=d3.scaleUtc().domain([pd('2026-10-01'),pd('2026-12-20')]).range([0,iw]),y=d3.scaleLinear().domain(o.dom).range([ih,0]);
   g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-iw)).call(ax);
   g.append('g').attr('transform','translate(0,'+ih+')').call(d3.axisBottom(x).tickPadding(12).ticks(Math.max(3,Math.floor(iw/90))).tickSize(0).tickFormat(d=>fd(d.toISOString().slice(0,10)))).call(ax);
   (o.refs||[]).forEach(([v,l])=>{g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--cds-chart-reference)').attr('stroke-dasharray','4 3')});
