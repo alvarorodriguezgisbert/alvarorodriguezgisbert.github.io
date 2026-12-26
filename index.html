@@ -143,7 +143,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <dt>Problem</dt><dd>Online clipping tools charge per credit.</dd>
           <dt>What I built</dt><dd>A local tool that watches the whole video, scores the best moments (hook, flow, value, trend) and edits them into 9:16 with word-by-word captions. In auto mode the AI decides how many clips, how long each one is and the caption style.</dd>
           <dt>Stack</dt><dd class="stack"><span>Python</span><span>yt-dlp</span><span>LLM scoring</span><span>YuNet face tracking</span><span>Whisper</span><span>FFmpeg (−14 LUFS)</span></dd>
-          <dt>Result</dt><dd class="result"><b>Videos up to 4 hours → up to 20 captioned 1080×1920 clips</b>, at zero cost. Detects webcam + gameplay layouts automatically.</dd>
+          <dt>Result</dt><dd class="result"><b>Videos up to 4 hours → up to 20 captioned 1080×1920 clips</b>, at zero cost. Detects webcam + gameplay layouts automatically. An automated test suite replays the failures I found in an audit: broken downloads, malformed AI replies, hung steps.</dd>
           <dt>See it</dt><dd class="links"><a href="clipea/">See a real run: 1 hour of NASA video → 5 clips in 17 minutes</a></dd>
         </dl>
       </div>
@@ -174,13 +174,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <dt>What I built</dt><dd>
             <ul>
               <li>A coach that reads Garmin after every session and analyses it with the same 5-part structure, including what the data <em>cannot</em> tell.</li>
-              <li><b>Decision gates</b> for the plan: the 2 × 25′ block only goes in if heart rate stays ≤165 bpm and drifts ≤5 bpm.</li>
+              <li><b>Decision gates</b> for the plan: the 2 × 25′ block only went in once heart rate stayed ≤165 bpm and drifted ≤5 bpm in the earlier sessions.</li>
               <li>A 3-tab dashboard: performance &amp; biometrics, coaching &amp; planning, latest activity.</li>
               <li>Own KPIs Garmin doesn't give: Banister TRIMP, ACWR and a 0–100 daily readiness score (sleep 25%, HRV 40%, resting HR 10%, Body Battery 25%).</li>
             </ul>
           </dd>
           <dt>Stack</dt><dd class="stack"><span>Claude</span><span>Garmin API</span><span>Obsidian as the coach's memory</span><span>Python (Sevilla Coach, with tests)</span></dd>
-          <dt>Result</dt><dd class="result"><b>Every session tracked since late September</b>: base phase closed on its criterion, threshold phase under way. Race day: 21 Feb 2027.</dd>
+          <dt>Result</dt><dd class="result"><b>Every session tracked since late September</b>: base phase closed on its criterion, and the 2 × 25′ threshold test done on 23 Dec at 5:44 and 5:43/km, with average heart rate under the 165 bpm cap in both blocks. Race day: 21 Feb 2027.</dd>
           <dt>See it</dt><dd class="links"><a href="marathon/">Coaching dashboard (real Garmin data, in Spanish) →</a></dd>
         </dl>
       </div>
