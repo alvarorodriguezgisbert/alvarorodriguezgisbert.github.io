@@ -60,6 +60,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 0 8px}
 .stack{display:flex;flex-wrap:wrap;gap:6px}
 .stack span{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px}
 .links{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
+.promos{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 8px}.promos figure{margin:0;width:220px;max-width:100%}.promos iframe{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:14px;background:#000}.promos figcaption{font-size:13px;color:var(--muted);margin-top:6px}.fine{font-size:13px;color:var(--muted);margin:0}
 .soon{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:1px 10px}
 @media (max-width:640px){
   .project{grid-template-columns:1fr;gap:8px}
@@ -103,7 +104,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <h1>I design AI systems and ship them end to end.</h1>
   <p class="lede">Business Analytics &amp; Business Administration student and SAP technology consultant. On my own time I build <b>pipelines, agents and dashboards</b> that run with little human input — and I measure whether they work.</p>
   <div class="stats">
-    <div class="stat"><div class="v">44.4K</div><div class="k">views in 28 days on a channel built from zero</div></div>
+    <div class="stat"><div class="v">45.7K</div><div class="k">views in 28 days on a channel built from zero</div></div>
     <div class="stat"><div class="v">74%</div><div class="k">best Short retention, from an automated pipeline</div></div>
     <div class="stat"><div class="v">0 €</div><div class="k">infrastructure cost across the projects</div></div>
     <div class="stat"><div class="v">6</div><div class="k">projects built and running</div></div>
@@ -126,9 +127,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="tag">Automated content pipeline · @UpsNovato</p>
         <dl class="facts">
           <dt>Problem</dt><dd>Posting every day takes hours of scripting, animation and uploading.</dd>
-          <dt>What I built</dt><dd>A weekly system that writes, animates (HTML/canvas), reviews frame by frame, exports and schedules 7 Shorts on YouTube and TikTok — plus a nightly agent that answers comments. A weekly retention analysis decides what changes next.</dd>
+          <dt>What I built</dt><dd>A weekly system that writes, animates (HTML/canvas), reviews frame by frame, exports and schedules 7 Shorts on YouTube and TikTok — plus a nightly agent that answers comments. Each Short is a 13–18 second “rookie vs pro” story: football rules and, since 26 December, everyday emergencies checked against official sources. A weekly retention analysis decides what changes next.</dd>
           <dt>Stack</dt><dd class="stack"><span>Claude Code scheduled tasks</span><span>HTML / canvas</span><span>FFmpeg</span><span>TTS</span><span>YouTube Studio analytics</span></dd>
-          <dt>Result</dt><dd class="result"><b>44,400 views in the last 28 days and 44 subscribers in total</b>, starting from zero. Top Short: 6,800 views in two days. Best retention: 74.3% of viewers stayed to watch. The data exposed a pause that cost ~45 retention points; fixed in the template.</dd>
+          <dt>Result</dt><dd class="result"><b>45,700 views in the last 28 days and 44 subscribers in total</b> (26 Dec 2026), starting from zero. Top Short: 7,300 views. Best retention: 74.3% of viewers stayed to watch. The data exposed a pause that cost ~45 retention points; fixed in the template.</dd>
           <dt>See it</dt><dd class="links"><a href="https://www.youtube.com/@UpsNovato" target="_blank" rel="noopener">The channel ↗</a><span class="soon">Pipeline demo video soon</span></dd>
         </dl>
       </div>
@@ -145,6 +146,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <dt>Stack</dt><dd class="stack"><span>Python</span><span>yt-dlp</span><span>LLM scoring</span><span>YuNet face tracking</span><span>Whisper</span><span>FFmpeg (−14 LUFS)</span></dd>
           <dt>Result</dt><dd class="result"><b>Videos up to 4 hours → up to 20 captioned 1080×1920 clips</b>, at zero cost. Detects webcam + gameplay layouts automatically. An automated test suite replays the failures I found in an audit: broken downloads, malformed AI replies, hung steps.</dd>
           <dt>See it</dt><dd class="links"><a href="clipea/">See a real run: 1 hour of NASA video → 5 clips in 17 minutes</a></dd>
+          <dt>New: the service</dt><dd id="clips-aparte">
+            <b>Clips Aparte</b>, a clip-making service powered by Clipea: creators send a long video and get back vertical clips, reviewed by me before delivery. It is a newborn project, launched in December 2026 and still looking for its first clients. These are its two promo videos (in Spanish), which I also made with code and an AI voice:
+            <div class="promos">
+              <figure><iframe src="https://www.youtube-nocookie.com/embed/09DoAGwG72Y" title="Clips Aparte, promo 1" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><figcaption>Promo 1 · What if nobody saw the best part of your video?</figcaption></figure>
+              <figure><iframe src="https://www.youtube-nocookie.com/embed/bnbbJ_VrKJg" title="Clips Aparte, promo 2" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><figcaption>Promo 2 · Want clips like these? This is how we make them</figcaption></figure>
+            </div>
+            <p class="fine">Demo footage from public interviews and press conferences. The people and organisations shown are not clients and have no link to the service.</p>
+          </dd>
         </dl>
       </div>
     </article>
