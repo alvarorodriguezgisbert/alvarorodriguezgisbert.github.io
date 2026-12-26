@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Álvaro Rodríguez Gisbert · Proyectos de IA</title>
+<meta name="description" content="Sistemas de IA que he diseñado y construido de principio a fin: producción automática de contenido, una herramienta local de clips, un agente que predice vídeos virales y paneles de datos.">
+<link rel="alternate" hreflang="en" href="https://alvarorodriguezgisbert.github.io/">
+<link rel="alternate" hreflang="es" href="https://alvarorodriguezgisbert.github.io/es/">
+<link rel="alternate" hreflang="x-default" href="https://alvarorodriguezgisbert.github.io/">
+<style>
+:root{
+  --bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b6862;--line:#e6e2da;--card:#ffffff;--accent:#c2522d;--accent-soft:#f6e7e0;--ok:#2f7d4f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#161513;--fg:#ece9e3;--muted:#a19d95;--line:#2e2c28;--card:#1e1d1a;--accent:#e2774f;--accent-soft:#3a251c;--ok:#6cc08d}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+nav .name{font-weight:600;text-decoration:none}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+nav ul a{text-decoration:none;color:var(--muted)}
+nav ul a:hover{color:var(--fg)}
+.lang{display:flex;gap:4px;font-size:13px;font-weight:600}
+.lang a,.lang span{padding:0 8px;border-radius:999px;border:1px solid transparent}
+.lang span{border-color:var(--line);background:var(--card);color:var(--fg)}
+@media (max-width:560px){nav ul li:not(:nth-last-child(-n+2)){display:none}}
+
+header.hero{padding-top:88px;padding-bottom:56px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,6vw,58px);line-height:1.08;margin:0 0 20px;letter-spacing:-.01em}
+.lede{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 32px}
+.lede b{color:var(--fg);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:8px}
+.stat{background:var(--card);padding:18px 20px}
+.stat .v{font-family:var(--serif);font-size:30px;line-height:1.1}
+.stat .k{font-size:13px;color:var(--muted);margin-top:4px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--fg);text-decoration:none;font-size:15px;font-weight:500}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 36px;max-width:620px}
+
+.project{display:grid;grid-template-columns:56px 1fr;gap:20px;padding:32px 0;border-top:1px solid var(--line)}
+.project:first-of-type{border-top:0;padding-top:0}
+.num{font-family:var(--serif);font-size:28px;color:var(--accent);line-height:1}
+.project h3{font-size:22px;margin:0 0 4px;font-weight:600;letter-spacing:-.005em}
+.project .tag{color:var(--muted);margin:0 0 18px}
+.facts{display:grid;grid-template-columns:120px 1fr;gap:8px 18px;margin:0}
+.facts dt{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.facts dd{margin:0}
+.facts ul{margin:0;padding-left:18px}
+.result{background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+.result b{font-weight:600}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack span{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px}
+.links{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
+.promos{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 8px}.promos figure{margin:0;width:220px;max-width:100%}.promos iframe{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:14px;background:#000}.promos figcaption{font-size:13px;color:var(--muted);margin-top:6px}.fine{font-size:13px;color:var(--muted);margin:0}
+.soon{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:1px 10px}
+@media (max-width:640px){
+  .project{grid-template-columns:1fr;gap:8px}
+  .facts{grid-template-columns:1fr;gap:2px}
+  .facts dd{margin-bottom:10px}
+}
+
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.how h3{margin:0 0 6px;font-size:17px}
+.how p{margin:0;color:var(--muted);font-size:15px}
+
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:40px}
+.about p{margin:0 0 14px}
+.about dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
+.about dt{color:var(--muted)}
+.about dd{margin:0}
+@media (max-width:720px){.about{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="name" href="#top">Álvaro Rodríguez Gisbert</a>
+    <ul>
+      <li><a href="#projects">Proyectos</a></li>
+      <li><a href="#how">Cómo trabajo</a></li>
+      <li><a href="#about">Sobre mí</a></li>
+      <li><a href="#contact">Contacto</a></li>
+      <li class="lang"><a href="../" hreflang="en" lang="en" title="View in English" aria-label="View in English" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a><span aria-current="true">ES</span></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero wrap">
+  <p class="eyebrow">Proyectos de IA · Madrid</p>
+  <h1>Diseño sistemas de IA y los pongo en marcha de principio a fin.</h1>
+  <p class="lede">Estudiante de Business Analytics y ADE y consultor tecnológico de SAP. Por mi cuenta construyo <b>automatizaciones, agentes y paneles</b> que funcionan casi sin intervención humana, y mido si funcionan.</p>
+  <div class="stats">
+    <div class="stat"><div class="v">45,7 mil</div><div class="k">visitas en 28 días en un canal empezado de cero</div></div>
+    <div class="stat"><div class="v">74 %</div><div class="k">de espectadores se quedan a ver el mejor Short, hecho en automático</div></div>
+    <div class="stat"><div class="v">0 €</div><div class="k">de coste de infraestructura en todos los proyectos</div></div>
+    <div class="stat"><div class="v">6</div><div class="k">proyectos construidos y en marcha</div></div>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="#projects">Ver los proyectos</a>
+    <a class="btn" href="#contact">Contactar</a>
+  </div>
+</header>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Proyectos</h2>
+    <p class="sub">Todos siguen el mismo formato: el problema, qué he construido, las herramientas, un resultado con una cifra y dónde verlo.</p>
+
+    <article class="project" id="ups-novato">
+      <div class="num">01</div>
+      <div>
+        <h3>Un canal de YouTube Shorts que se produce solo</h3>
+        <p class="tag">Producción automática de contenido · @UpsNovato</p>
+        <dl class="facts">
+          <dt>Lleva</dt><dd><b data-since="2026-11-01">2 meses</b> desde el primer vídeo, el 1 nov 2026</dd>
+          <dt>Problema</dt><dd>Publicar cada día exige horas de guion, animación y subida.</dd>
+          <dt>Qué he construido</dt><dd>Un sistema semanal que escribe, anima (HTML/canvas), revisa fotograma a fotograma, exporta y programa 7 Shorts en YouTube y TikTok, y un agente nocturno que responde a los comentarios. Cada Short es una historia de 13–18 segundos de «novato contra pro»: reglas de fútbol y, desde el 26 de diciembre, emergencias cotidianas comprobadas con fuentes oficiales. Un análisis semanal de la retención decide qué se cambia después.</dd>
+          <dt>Herramientas</dt><dd class="stack"><span>Tareas programadas de Claude Code</span><span>HTML / canvas</span><span>FFmpeg</span><span>Voz sintética</span><span>Estadísticas de YouTube Studio</span></dd>
+          <dt>Resultado</dt><dd class="result"><b>45.700 visitas en los últimos 28 días y 44 suscriptores en total</b> (26 dic 2026), partiendo de cero. Mejor Short: 7.300 visitas. Mejor retención: el 74,3 % de los espectadores se quedó a verlo. Los datos descubrieron una pausa que costaba ~45 puntos de retención; corregida en la plantilla.</dd>
+          <dt>Verlo</dt><dd class="links"><a href="https://www.youtube.com/@UpsNovato" target="_blank" rel="noopener">El canal ↗</a><span class="soon">Vídeo del proceso, próximamente</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="clipea">
+      <div class="num">02</div>
+      <div>
+        <h3>Clipea: de vídeos largos a clips verticales, en local y gratis</h3>
+        <p class="tag">Herramienta local de vídeo con IA</p>
+        <dl class="facts">
+          <dt>Lleva</dt><dd><b data-since="2026-12-07">3 semanas</b> desde el 7 dic 2026</dd>
+          <dt>Problema</dt><dd>Las webs que sacan clips cobran por créditos.</dd>
+          <dt>Qué he construido</dt><dd>Una herramienta local que ve el vídeo entero, puntúa los mejores momentos (gancho, fluidez, valor, tendencia) y los monta en 9:16 con subtítulos palabra a palabra. En modo automático, la IA decide cuántos clips salen, cuánto dura cada uno y el estilo de los subtítulos.</dd>
+          <dt>Herramientas</dt><dd class="stack"><span>Python</span><span>yt-dlp</span><span>Puntuación con LLM</span><span>Seguimiento de caras con YuNet</span><span>Whisper</span><span>FFmpeg (−14 LUFS)</span></dd>
+          <dt>Resultado</dt><dd class="result"><b>Vídeos de hasta 4 horas → hasta 20 clips de 1080×1920 con subtítulos</b>, sin coste. Detecta sola los vídeos con webcam y partida. Unas pruebas automáticas repiten los fallos que encontré en una auditoría: descargas cortadas, respuestas mal formadas de la IA y pasos colgados.</dd>
+          <dt>Verlo</dt><dd class="links"><a href="clipea/">Ver un caso real: 1 hora de vídeo de la NASA → 5 clips en 17 minutos</a></dd>
+          <dt>Nuevo: el servicio</dt><dd id="clips-aparte">
+            <b>Clips Aparte</b>, un servicio de creación de clips con Clipea: el creador manda un vídeo largo y recibe clips verticales, revisados por mí antes de entregarlos. Es un proyecto recién nacido, lanzado en diciembre de 2026, que todavía busca sus primeros clientes. Estos son sus dos vídeos promocionales, que también he hecho con código y una voz de IA:
+            <div class="promos">
+              <figure><iframe src="https://www.youtube-nocookie.com/embed/09DoAGwG72Y" title="Clips Aparte, promo 1" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><figcaption>Promo 1 · ¿Y si lo mejor de tu vídeo no lo ha visto nadie?</figcaption></figure>
+              <figure><iframe src="https://www.youtube-nocookie.com/embed/bnbbJ_VrKJg" title="Clips Aparte, promo 2" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><figcaption>Promo 2 · ¿Quieres clips como estos? Así los hacemos</figcaption></figure>
+            </div>
+            <p class="fine">Imágenes de demostración, de entrevistas y ruedas de prensa públicas. Las personas y organizaciones que aparecen no son clientes ni tienen relación con el servicio.</p>
+          </dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="thesis">
+      <div class="num">03</div>
+      <div>
+        <h3>Un agente que predice qué vídeos se harán virales</h3>
+        <p class="tag">TFG · recogida de datos y modelos</p>
+        <dl class="facts">
+          <dt>Lleva</dt><dd><b data-since="2026-11-14">6 semanas</b> desde el 14 nov 2026; recogiendo datos desde el 17 dic</dd>
+          <dt>Problema</dt><dd>Saber pronto qué vídeo nuevo de un nicho está a punto de despegar.</dd>
+          <dt>Qué he construido</dt><dd>Un recolector en la nube que encuentra vídeos nuevos del nicho «IA para el trabajo» y mide cada uno varias veces durante 7 días, para comparar tres modelos: una regla simple, regresión logística y gradient boosting. Antes del piloto corregí dos errores del código inicial.</dd>
+          <dt>Herramientas</dt><dd class="stack"><span>R</span><span>YouTube Data API</span><span>GitHub Actions</span><span>Gemini (capa gratuita)</span></dd>
+          <dt>Resultado</dt><dd class="result"><b>Funciona por 0 € al mes</b>, con el objetivo de reunir ~3.000 vídeos y ~150 casos virales entre diciembre y febrero. Piloto (17–21 dic): 262 vídeos y 2.724 mediciones, sin duplicados.</dd>
+          <dt>Verlo</dt><dd class="links"><a href="https://github.com/alvarorodriguezgisbert/tfg-agente-viral" target="_blank" rel="noopener">Repositorio en GitHub ↗</a></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="marathon">
+      <div class="num">04</div>
+      <div>
+        <h3>Un entrenador de maratón con IA y su panel</h3>
+        <p class="tag">Análisis construido con prompts · maratón en menos de 4:00</p>
+        <dl class="facts">
+          <dt>Lleva</dt><dd><b data-since="2026-09-27">3 meses</b> de datos de entrenamiento, desde el 27 sep 2026</dd>
+          <dt>Problema</dt><dd>Preparar un maratón por debajo de 4:00 sin entrenador, con los datos de Garmin dispersos y nadie que los interprete.</dd>
+          <dt>Qué he construido</dt><dd>
+            <ul>
+              <li>Un entrenador que lee Garmin después de cada sesión y la analiza siempre con la misma estructura de 5 partes, incluido lo que los datos <em>no</em> pueden decir.</li>
+              <li><b>Puertas de decisión</b> en el plan: el bloque de 2 × 25′ solo entró cuando, en las sesiones anteriores, la frecuencia cardiaca se mantuvo ≤165 ppm y subió ≤5 ppm.</li>
+              <li>Un panel con 3 pestañas: rendimiento y biometría, coaching y planificación, y última actividad.</li>
+              <li>Indicadores propios que Garmin no da: TRIMP de Banister, ACWR y una puntuación diaria de disposición de 0 a 100 (sueño 25 %, HRV 40 %, FC en reposo 10 %, Body Battery 25 %).</li>
+            </ul>
+          </dd>
+          <dt>Herramientas</dt><dd class="stack"><span>Claude</span><span>API de Garmin</span><span>Obsidian como memoria del entrenador</span><span>Python (Sevilla Coach, con pruebas)</span></dd>
+          <dt>Resultado</dt><dd class="result"><b>Todas las sesiones registradas desde finales de septiembre</b>: fase base cerrada según su criterio y prueba de umbral de 2 × 25′ hecha el 23 dic a 5:44 y 5:43/km, con la frecuencia cardiaca media por debajo del tope de 165 ppm en los dos bloques. Carrera: 21 feb 2027.</dd>
+          <dt>Verlo</dt><dd class="links"><a href="../marathon/">Panel de entrenamiento (datos reales de Garmin) →</a></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="dashboards">
+      <div class="num">05</div>
+      <div>
+        <h3>Panel de finanzas personales y un ERP para mi vida</h3>
+        <p class="tag">Paneles · con datos de ejemplo</p>
+        <dl class="facts">
+          <dt>Lleva</dt><dd><b data-since="2026-11-18">5 semanas</b> desde el 18 nov 2026 (panel de finanzas)<br><b data-since="2026-12-14">12 días</b> desde el 14 dic 2026 (ERP)</dd>
+          <dt>Problema</dt><dd>Proyectos, entrenamiento, dinero y canales repartidos en sitios distintos.</dd>
+          <dt>Qué he construido</dt><dd>
+            <ul>
+              <li><b>Panel de finanzas:</b> evolución del dinero propio (sin gastos familiares ni dinero adelantado a otros), en qué se va cada nómina mes a mes, gasto por categoría y un plan de inversión mensual por activo.</li>
+              <li><b>ERP:</b> una sola portada para todas las áreas, con una tarjeta por proyecto y la novedad del día. La IA escribe los titulares sobre cifras que el código ya ha calculado, y lee mis notas sin cambiarlas nunca: lo comprueba un test.</li>
+            </ul>
+          </dd>
+          <dt>Herramientas</dt><dd class="stack"><span>Claude</span><span>Python</span><span>FastAPI</span><span>SQLite</span><span>Jinja</span></dd>
+          <dt>Resultado</dt><dd class="result"><b>12 meses en un solo panel</b>, con filtro por mes o total del año. La versión pública usa datos de ejemplo generados.</dd>
+          <dt>Verlo</dt><dd class="links"><a href="../finance-demo/">Panel de finanzas (datos de ejemplo) →</a><span class="soon">Repositorio del ERP, próximamente</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project" id="client-web">
+      <div class="num">06</div>
+      <div>
+        <h3>Una web que se actualiza sola para un cliente real</h3>
+        <p class="tag">Freelance · restaurante junto a un estadio de fútbol</p>
+        <dl class="facts">
+          <dt>Lleva</dt><dd><b data-since="2026-11-30">4 semanas</b> desde el 30 nov 2026</dd>
+          <dt>Problema</dt><dd>Un restaurante al lado de un estadio, sin web propia y con muchos visitantes extranjeros los días de partido.</dd>
+          <dt>Qué he construido</dt><dd>Una web bilingüe de una página, construida en torno a los cinco sentidos, que <b>se actualiza sola</b> con los próximos partidos en casa mediante una tarea semanal programada. El dueño cambia la carta sin tocar el diseño.</dd>
+          <dt>Herramientas</dt><dd class="stack"><span>HTML / CSS / JS, sin dependencias</span><span>Datos estructurados</span><span>Tarea programada</span></dd>
+          <dt>Resultado</dt><dd class="result"><b>Cero mantenimiento</b> para el dueño: el calendario de partidos se renueva solo.</dd>
+          <dt>Verlo</dt><dd class="links"><span class="soon">Enlace cuando el cliente dé el visto bueno</span></dd>
+        </dl>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Cómo trabajo con la IA</h2>
+    <p class="sub">Todos los proyectos comparten la misma forma de trabajar: los agentes de IA hacen lo repetitivo, el código calcula los números y yo decido.</p>
+    <div class="how">
+      <div><h3>Agentes con horario</h3><p>Las tareas programadas producen, publican y revisan contenido cada semana, y responden a los comentarios cada noche, sin que yo abra nada.</p></div>
+      <div><h3>Un segundo cerebro como memoria</h3><p>Una bóveda de Obsidian es la fuente de verdad: cada agente lee las decisiones del proyecto antes de actuar y apunta lo que ha hecho.</p></div>
+      <div><h3>Los números, del código; las palabras, de la IA</h3><p>Las métricas las calcula código comprobado con pruebas; el modelo solo las interpreta y dice lo que los datos no permiten saber.</p></div>
+      <div><h3>Medir y después cambiar</h3><p>Las curvas de retención, las puertas de decisión y los pilotos deciden qué se cambia, no la intuición.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about">
+    <div>
+      <h2>Sobre mí</h2>
+      <p>Estoy terminando el doble grado en Business Analytics y ADE en el CEU San Pablo (beca MERIT, acabo en mayo de 2027) mientras hago prácticas de consultoría tecnológica en proyectos financieros con SAP.</p>
+      <p>Crecí en un colegio internacional de Bruselas y me gustan los problemas donde se cruzan datos, negocio e IA. Busco mi primer puesto en IA.</p>
+    </div>
+    <dl>
+      <dt>Estudios</dt><dd>Business Analytics + ADE, CEU San Pablo</dd>
+      <dt>Ahora</dt><dd>Prácticas en consultoría tecnológica, SAP y finanzas</dd>
+      <dt>Idiomas</dt><dd>Español (nativo), inglés (C2), francés (B2)</dd>
+      <dt>Vivo en</dt><dd>Madrid</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <p class="sub">Abierto a puestos y prácticas en IA. La forma más rápida de contactar conmigo:</p>
+    <div class="cta">
+      <a class="btn primary" href="mailto:arodriguezgisbert@gmail.com">Escríbeme</a>
+      <a class="btn" href="https://www.linkedin.com/in/%C3%A1lvaro-rodr%C3%ADguez-gisbert/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/alvarorodriguezgisbert" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Álvaro Rodríguez Gisbert</span>
+    <span>Hecha con Claude Code · alojada en GitHub Pages</span>
+  </div>
+</footer>
+<script>
+for (const e of document.querySelectorAll('[data-since]')) {
+  const d = Math.floor((Date.now() - Date.parse(e.dataset.since)) / 864e5), es = document.documentElement.lang === 'es';
+  const [n, u] = d < 14 ? [d, es ? ['día', 'días'] : ['day', 'days']] : d < 45 ? [Math.round(d / 7), es ? ['semana', 'semanas'] : ['week', 'weeks']] : [Math.round(d / 30.4), es ? ['mes', 'meses'] : ['month', 'months']];
+  if (n > 0) e.textContent = n + ' ' + u[n === 1 ? 0 : 1];
+}
+</script>
+</body>
+</html>
